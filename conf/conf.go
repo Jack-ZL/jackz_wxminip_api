@@ -15,6 +15,7 @@ var (
 	REDIS_AUTH     string
 	REDIS_PREFIX   string
 	REDIS_DATABASE string
+	TOKEN_KEY string
 
 	// DB_TYPE     string
 	DB_HOST     string
@@ -32,13 +33,31 @@ func init() {
 	}
 	LoadRedis(file)
 	LoadMysql(file)
+	LoadCommon(file)
 }
 
+
+/**
+ * LoadRedis
+ * @Description: 加载redis配置
+ * @Author: Jazk-Z
+ * @param file
+ */
 func LoadRedis(file *ini.File) {
 	REDIS_HOST = file.Section("server").Key("REDIS_HOST").MustString("127.0.0.1:6380")
 	REDIS_AUTH = file.Section("server").Key("REDIS_AUTH").MustString("3.1415926525Aa")
 	REDIS_PREFIX = file.Section("server").Key("REDIS_PREFIX").MustString("blog_")
 	REDIS_DATABASE = file.Section("server").Key("REDIS_DATABASE").MustString("0")
+}
+
+/**
+ * LoadCommon
+ * @Description: 加载其他公共配置
+ * @Author: Jazk-Z
+ * @param file
+ */
+func LoadCommon(file *ini.File)  {
+	TOKEN_KEY = file.Section("server").Key("TOKEN_KEY").MustString("jack-z12138")
 }
 
 /**
