@@ -1,0 +1,25 @@
+package models
+
+import "blog_api/db"
+
+type Admin struct {
+	Id         uint64 `gorm:"column(id)" json:"id"`
+	Name       string `gorm:"column(name)" json:"name"`
+	Username   string `gorm:"column(username)" json:"username"`
+	Password   string `gorm:"column(password)" json:"password"`
+	Salt       string `gorm:"column(salt)" json:"salt"`
+	RoleId     int    `gorm:"column(role_id)" json:"role_id"`
+	Email      string `gorm:"column(email)" json:"email"`
+	AddTime    uint64 `gorm:"column(add_time)" json:"add_time"`
+	UpdateTime uint64 `gorm:"column(update_time)" json:"update_time"`
+}
+
+func (Admin) TableName() string {
+	return "blog_admin"
+}
+
+func AdminUserInfo(where string) Admin {
+	var a Admin
+	db.Mysql.Model(&Admin{}).Where(where).Find(&a)
+	return a
+}

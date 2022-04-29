@@ -10,10 +10,11 @@ import (
 /**
  * ApiInit
  * Author: Jazk-Z
- * @Description: 后台接口路由组
+ * @Description: 接口路由组
  * @param r
  */
-func ApiInit( r *gin.Engine)  {
+func ApiInit(r *gin.Engine) {
+	//后台接口路由组
 	aApi := r.Group("/admin", middleware.Admin)
 	{
 		aApi.GET("/login", admin.UserController{}.AdminUserLogin)
@@ -21,6 +22,8 @@ func ApiInit( r *gin.Engine)  {
 
 	}
 
+
+	//前端接口路由组
 	Api := r.Group("/")
 	{
 		Api.GET("/index", index.IndexController{}.Index)

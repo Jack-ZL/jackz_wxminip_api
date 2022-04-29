@@ -1,7 +1,6 @@
 package admin
 
 import (
-	"blog_api/models"
 	"fmt"
 	"github.com/gin-gonic/gin"
 )
@@ -14,10 +13,8 @@ func (u IndexController) AdminIndex(c *gin.Context) {
 	mw, _ := c.Get("mw")
 	fmt.Println("get_middlewa_value：", mw)
 
-	v, _ := mw.(string) //类型断言
+	date := "1651234566"
 
-	date := models.Time2Date(1651234566)
-
-	c.String(200, v+date)
+	c.String(200, date)
 	//u.error(c)
 }

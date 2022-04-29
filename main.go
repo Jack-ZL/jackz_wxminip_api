@@ -4,67 +4,38 @@ import (
 	"blog_api/routers"
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"html/template"
-	"time"
 )
 
-type PostForm struct {
-	Id      string `json:"id" form:"id"`
-	Title   string `json:"title" form:"title"`
-	Content string `json:"content" form:"content"`
-}
 
-type Xml struct {
-	Id      string `json:"id" xml:"id"`
-	Title   string `json:"title" xml:"title"`
-	Content string `json:"content" xml:"content"`
-}
-
-type ArtInfo struct {
-	Time   string `json:"time"`
-	Author string `json:"author"`
-}
-
-func ts2date(timestamp int) string {
-	t := time.Unix(int64(timestamp), 0)
-	return t.Format("2006-01-02 15:04:05")
-}
 
 func MiddleWare1(c *gin.Context) {
 	fmt.Println("=====start-有名函数中间件11111=====")
-
 	//c.Abort() //终止执行
 	c.Next()
-
 	fmt.Println("=====end-有名函数中间件11111=====")
 }
 
-func MiddleWare2(c *gin.Context) {
-	fmt.Println("=====start-有名函数中间件22222=====")
-
-	//c.Abort() //终止执行
-	c.Next()
-
-	fmt.Println("=====end-有名函数中间件22222=====")
-}
 
 func main() {
 	// 创建一个默认的路由引擎
 	r := gin.Default()
-
-	// 自定义模板函数
-	// TODO：注意，一定要放在加载模板之前去自定义模板函数
-	r.SetFuncMap(template.FuncMap{
-		"ts2date": ts2date,
-	})
-	//配置模板文件
-	r.LoadHTMLGlob("template/**/*")
-
 	/** 加载静态文件，
 	param1：静态文件路由，可以自定义任意名字
 	param2：静态文件实际的目录
 	*/
 	r.Static("/static", "/static")
+	routers.ApiInit(r)
+
+	// 启动一个web服务
+	r.Run(":8800")
+
+	// 自定义模板函数
+	// TODO：注意，一定要放在加载模板之前去自定义模板函数
+	//r.SetFuncMap(template.FuncMap{
+	//	"ts2date": ts2date,
+	//})
+	//配置模板文件
+	//r.LoadHTMLGlob("template/**/*")
 
 	// 全局中间件
 	//r.Use(MiddleWare1, MiddleWare2)
@@ -267,9 +238,37 @@ func main() {
 	//	c.JSON(http.StatusOK, "中间件执行顺序")
 	//})
 
-	routers.ApiInit(r)
-
-	// 启动一个web服务
-	r.Run()
-
 }
+
+
+
+//func MiddleWare2(c *gin.Context) {
+//	fmt.Println("=====start-有名函数中间件22222=====")
+//
+//	//c.Abort() //终止执行
+//	c.Next()
+//
+//	fmt.Println("=====end-有名函数中间件22222=====")
+//}
+
+//type PostForm struct {
+//	Id      string `json:"id" form:"id"`
+//	Title   string `json:"title" form:"title"`
+//	Content string `json:"content" form:"content"`
+//}
+//
+//type Xml struct {
+//	Id      string `json:"id" xml:"id"`
+//	Title   string `json:"title" xml:"title"`
+//	Content string `json:"content" xml:"content"`
+//}
+//
+//type ArtInfo struct {
+//	Time   string `json:"time"`
+//	Author string `json:"author"`
+//}
+
+//func ts2date(timestamp int) string {
+//	t := time.Unix(int64(timestamp), 0)
+//	return t.Format("2006-01-02 15:04:05")
+//}
