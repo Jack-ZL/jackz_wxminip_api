@@ -14,16 +14,18 @@ import (
  * @param r
  */
 func ApiInit(r *gin.Engine) {
-	//后台接口路由组
-	aApi := r.Group("/admin", middleware.Admin)
+	r.Any("/login", admin.AdminController{}.AdminUserLogin) // 后台登录接口
+
+	// 后台接口路由组
+	aApi := r.Group("/admin", middleware.AdminMiddleware)
 	{
-		aApi.GET("/login", admin.UserController{}.AdminUserLogin)
-		aApi.GET("/index", admin.IndexController{}.AdminIndex)
+		aApi.GET("/panel", admin.AdminController{}.AdminDataPanel) // 后台首页数据面板
+		aApi.GET("/ptree", admin.PowerController{}.PowerList)      // 后台左侧菜单栏
+		aApi.GET("/logout", admin.AdminController{}.AdminLogout)   // 后台退出登录
 
 	}
 
-
-	//前端接口路由组
+	// 前端接口路由组
 	Api := r.Group("/")
 	{
 		Api.GET("/index", index.IndexController{}.Index)

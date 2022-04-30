@@ -18,17 +18,17 @@ type JsonRespones struct {
 }
 
 func (b BaseController) success(c *gin.Context, api ...interface{}) {
-	c.JSON(http.StatusOK, JsonRespones{
-		Code:    api[0],
-		Message: api[1],
-		Data:    api[2],
+	c.AbortWithStatusJSON(http.StatusOK, JsonRespones{
+		Code:    0,
+		Message: api[0],
+		Data:    api[1],
 	})
 }
 
 func (b BaseController) error(c *gin.Context, api ...interface{}) {
-	c.JSON(http.StatusBadGateway, JsonRespones{
-		Code:    api[0],
-		Message: api[1],
-		Data:    api[2],
+	c.AbortWithStatusJSON(http.StatusOK, JsonRespones{
+		Code:    1,
+		Message: api[0],
+		Data:    api[1],
 	})
 }

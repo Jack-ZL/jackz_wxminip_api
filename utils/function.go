@@ -57,7 +57,44 @@ func MakeSignature(timestamp, nonce string) string {
  * @return string
  */
 func Md5Encrypt(str string) string {
+	fmt.Println(str)
 	h := md5.New()
 	h.Write([]byte(str))
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+/**
+ * DoubleStrMerge
+ * @Description: 两个字符串交叉拼接，如’qwe‘和’asdfg‘，交叉后是：aqswdefg
+ * @Author: Jazk-Z
+ * @param str1
+ * @param str2
+ * @return string
+ */
+func DoubleStrMerge(str1, str2 string) string {
+	slen1 := len(str1)
+	slen2 := len(str2)
+	if slen1 == 0 || slen2 == 0 {
+		return ""
+	}
+
+	pwd_len := 0
+	if slen1 >= slen2 {
+		pwd_len = slen1
+	} else {
+		pwd_len = slen2
+	}
+	var newstr string
+	for i := 0; i < pwd_len; i++ {
+		if i < slen1 {
+			child1 := str1[i:i+1]
+			newstr += child1
+		}
+
+		if i < slen2 {
+			child2 := str2[i:i+1]
+			newstr += child2
+		}
+	}
+	return newstr
 }

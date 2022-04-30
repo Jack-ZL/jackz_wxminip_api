@@ -1,6 +1,10 @@
 package models
 
-import "blog_api/db"
+import (
+	"blog_api/db"
+)
+
+const TOKEN_VALID_TIME = 86400
 
 type Admin struct {
 	Id         uint64 `gorm:"column(id)" json:"id"`
@@ -14,12 +18,12 @@ type Admin struct {
 	UpdateTime uint64 `gorm:"column(update_time)" json:"update_time"`
 }
 
-func (Admin) TableName() string {
+func (*Admin) TableName() string {
 	return "blog_admin"
 }
 
-func AdminUserInfo(where string) Admin {
+func AdminUserInfo(where string) (Admin, int64) {
 	var a Admin
-	db.Mysql.Model(&Admin{}).Where(where).Find(&a)
-	return a
+	sel := db.Mysql.Model(&Admin{}).Where(where).Find(&a)
+	return a, sel.RowsAffected
 }

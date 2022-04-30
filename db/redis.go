@@ -24,10 +24,10 @@ func RedisSetInt(key string, value int, expire int) {
 	fmt.Println("res", res)
 }
 
-func RedisGetInt(key string) (uint, error) {
-	res, err := Redis.Get(conf.REDIS_PREFIX + key).Int64()
+func RedisGetInt(key string) (int, error) {
+	res, err := Redis.Get(conf.REDIS_PREFIX + key).Int()
 	if err == nil {
-		return uint(res), err
+		return res, err
 	}
 	return 0, err
 }
