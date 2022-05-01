@@ -47,3 +47,8 @@ func RedisTtl(key string) (time.Duration, error) {
 	res := Redis.TTL(conf.REDIS_PREFIX+key).Val() / 1000000000
 	return res, nil
 }
+
+func RedisDel(key string) (int64, error) {
+	res := Redis.Del(conf.REDIS_PREFIX+key)
+	return res.Result()
+}

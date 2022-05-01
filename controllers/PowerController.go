@@ -1,4 +1,4 @@
-package admin
+package controllers
 
 import (
 	"blog_api/models"

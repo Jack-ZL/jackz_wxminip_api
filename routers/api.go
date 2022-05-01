@@ -1,8 +1,7 @@
 package routers
 
 import (
-	"blog_api/controllers/admin"
-	"blog_api/controllers/index"
+	"blog_api/controllers"
 	"blog_api/middleware"
 	"github.com/gin-gonic/gin"
 )
@@ -14,22 +13,22 @@ import (
  * @param r
  */
 func ApiInit(r *gin.Engine) {
-	r.Any("/login", admin.AdminController{}.AdminUserLogin) // 后台登录接口
+	r.Any("/login", controllers.AdminController{}.AdminUserLogin) // 后台登录接口
 
 	// 后台接口路由组
 	aApi := r.Group("/admin", middleware.AdminMiddleware)
 	{
-		aApi.GET("/panel", admin.AdminController{}.AdminDataPanel) // 后台首页数据面板
-		aApi.GET("/ptree", admin.PowerController{}.PowerList)      // 后台左侧菜单栏
-		aApi.GET("/logout", admin.AdminController{}.AdminLogout)   // 后台退出登录
+		aApi.GET("/panel", controllers.AdminController{}.AdminDataPanel) // 后台首页数据面板
+		aApi.GET("/ptree", controllers.PowerController{}.PowerList)      // 后台左侧菜单栏
+		aApi.GET("/logout", controllers.AdminController{}.AdminLogout)   // 后台退出登录
 
 	}
 
-	// 前端接口路由组
-	Api := r.Group("/")
-	{
-		Api.GET("/index", index.IndexController{}.Index)
-
-	}
+	// // 前端接口路由组
+	// Api := r.Group("/i")
+	// {
+	// 	Api.GET("/index", controllers.IndexController{}.Index)
+	//
+	// }
 
 }

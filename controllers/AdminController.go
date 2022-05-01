@@ -1,4 +1,4 @@
-package admin
+package controllers
 
 import (
 	"blog_api/db"
@@ -6,6 +6,7 @@ import (
 	"blog_api/utils"
 	"fmt"
 	"github.com/gin-gonic/gin"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -34,8 +35,8 @@ func (u AdminController) AdminUserLogin(c *gin.Context) {
 	pwdtmp := utils.DoubleStrMerge(password, auinfo.Salt)
 	passwordEncrypt := utils.Md5Encrypt(pwdtmp)
 	if passwordEncrypt == auinfo.Password {
-		token := utils.Md5Encrypt(fmt.Sprintf("%v%v", auinfo.Id, time.Now().Unix()))
-		db.RedisSetInt(token, int(auinfo.Id), models.TOKEN_VALID_TIME)
+		token := utils.Md5Encrypt(strconv.Itoa(auinfo.Id))
+		db.RedisSetInt(token, auinfo.Id, models.TOKEN_VALID_TIME)
 		u.success(c, "登录成功", gin.H{
 			"au":    auinfo.Username,
 			"token": token,
@@ -80,6 +81,12 @@ func (u AdminController) AdminDataPanel(c *gin.Context) {
  * @param c
  */
 func (u AdminController) AdminLogout(c *gin.Context) {
+	auid, _ := c.Get("auid")
+	token := utils.Md5Encrypt(fmt.Sprintf("%v",auid))
+	fmt.Println(token)
+	res, err := db.RedisDel(token)
+	fmt.Println("退出登录删除redis：",res, err)
 	c.Set("auid", 0)
+
 	u.success(c, "success_logout", "")
 }

@@ -7,7 +7,7 @@ import (
 const TOKEN_VALID_TIME = 86400
 
 type Admin struct {
-	Id         uint64 `gorm:"column(id)" json:"id"`
+	Id         int    `gorm:"column(id)" json:"id"`
 	Name       string `gorm:"column(name)" json:"name"`
 	Username   string `gorm:"column(username)" json:"username"`
 	Password   string `gorm:"column(password)" json:"password"`

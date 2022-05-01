@@ -1,4 +1,4 @@
-package admin
+package controllers
 
 type ArticleController struct {
 	BaseController
