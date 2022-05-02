@@ -6,6 +6,7 @@ import (
 	"blog_api/utils"
 	"fmt"
 	"github.com/gin-gonic/gin"
+	"github.com/keemi-zhou/validation"
 	"strconv"
 	"strings"
 	"time"
@@ -24,6 +25,16 @@ type AdminController struct {
 func (u AdminController) AdminUserLogin(c *gin.Context) {
 	username := strings.TrimSpace(c.Query("username"))
 	password := strings.TrimSpace(c.Query("password"))
+
+	valid := validation.Validation{}
+	valid.Required(username, "用户名不能为空")
+	valid.Required(password, "密码不能为空")
+
+	if valid.HasErrors() {
+		for _, err := range valid.Errors {
+			u.error(c, err.Message, "")
+		}
+	}
 
 	where := fmt.Sprintf("username = '%s'", username)
 	auinfo, row := models.AdminUserInfo(where)
@@ -83,7 +94,6 @@ func (u AdminController) AdminDataPanel(c *gin.Context) {
 func (u AdminController) AdminLogout(c *gin.Context) {
 	auid, _ := c.Get("auid")
 	token := utils.Md5Encrypt(fmt.Sprintf("%v",auid))
-	fmt.Println(token)
 	res, err := db.RedisDel(token)
 	fmt.Println("退出登录删除redis：",res, err)
 	c.Set("auid", 0)

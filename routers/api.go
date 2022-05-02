@@ -24,11 +24,16 @@ func ApiInit(r *gin.Engine) {
 
 	}
 
-	// // 前端接口路由组
-	// Api := r.Group("/i")
-	// {
-	// 	Api.GET("/index", controllers.IndexController{}.Index)
-	//
-	// }
+	// 前端接口路由组
+	Api := r.Group("/i")
+	{
+		Api.GET("/catree", controllers.CategoryController{}.IndexCatTree)
+		Api.GET("/labels", controllers.LabelController{}.IndexLabel)
+		Api.GET("/hotart", controllers.ArticleController{}.IndexHotArticleList)
+		Api.GET("/artcat", controllers.ArticleController{}.IndexArticleListByCat)
+		Api.GET("/breadcrumb", controllers.CategoryController{}.IndexCatBreadcrumb)
+		Api.GET("/art_click", controllers.ArticleController{}.IndexArticleClick)
+
+	}
 
 }

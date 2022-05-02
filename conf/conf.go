@@ -15,7 +15,8 @@ var (
 	REDIS_AUTH     string
 	REDIS_PREFIX   string
 	REDIS_DATABASE string
-	TOKEN_KEY string
+	TOKEN_KEY      string
+	ES_HOST        string
 
 	// DB_TYPE     string
 	DB_HOST     string
@@ -36,7 +37,6 @@ func init() {
 	LoadCommon(file)
 }
 
-
 /**
  * LoadRedis
  * @Description: 加载redis配置
@@ -56,8 +56,9 @@ func LoadRedis(file *ini.File) {
  * @Author: Jazk-Z
  * @param file
  */
-func LoadCommon(file *ini.File)  {
+func LoadCommon(file *ini.File) {
 	TOKEN_KEY = file.Section("server").Key("TOKEN_KEY").MustString("jack-z12138")
+	ES_HOST = file.Section("es").Key("ES_HOST").MustString("http://127.0.0.1:9200/")
 }
 
 /**

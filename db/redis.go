@@ -52,3 +52,19 @@ func RedisDel(key string) (int64, error) {
 	res := Redis.Del(conf.REDIS_PREFIX+key)
 	return res.Result()
 }
+
+func RedisExists(key string) (int64, error) {
+	res := Redis.Exists(conf.REDIS_PREFIX + key)
+	return res.Result()
+}
+
+func RedisZRevRange(key string, start, stop int64) ([]string, error) {
+	res := Redis.ZRevRange(conf.REDIS_PREFIX+key, start, stop)
+	return res.Result()
+}
+
+
+func RedisZAdd(key string, members redis.Z) (int64, error) {
+	res := Redis.ZAdd(conf.REDIS_PREFIX+key, members)
+	return res.Result()
+}

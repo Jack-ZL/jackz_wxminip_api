@@ -1,7 +1,76 @@
 package controllers
 
+import (
+	"blog_api/models"
+	"blog_api/utils"
+	"fmt"
+	"github.com/gin-gonic/gin"
+	"github.com/keemi-zhou/validation"
+	"strconv"
+	"strings"
+	"time"
+)
+
 type ArticleController struct {
 	BaseController
 }
 
 
+/**
+ * IndexHotArticleList
+ * @Description: 获取推荐列表
+ * @Author: Jazk-Z
+ * @receiver a
+ * @param c
+ */
+func (a ArticleController) IndexHotArticleList(c *gin.Context) {
+	limit   := c.DefaultQuery("limit", "7");
+	res := models.HotArticleList(limit)
+	a.success(c, "success", res)
+}
+
+func (a ArticleController) IndexArticleListByCat(c *gin.Context) {
+	page, _:= strconv.Atoi(c.DefaultQuery("page", "1"))
+	limit, _:=  strconv.Atoi(c.DefaultQuery("limit", "6"))
+	cat_id, _ := strconv.Atoi(c.DefaultQuery("cat_id", "0"))
+	keyword := c.DefaultQuery("keyword", "")
+	offset := (page - 1) * limit
+
+	list, total := models.ArticleListByCat(limit, offset, cat_id, keyword)
+	data:= make(map[string]interface{})
+	data["data"] = list
+	data["total"] = total
+	data["url"] = c.Request.Host
+	a.success(c, "success", data)
+}
+
+func (a ArticleController) IndexArticleClick(c *gin.Context) {
+	art_id   := c.DefaultQuery("art_id", "0")
+	ip       := strings.TrimSpace(c.DefaultQuery("ip", ""))
+	location := strings.TrimSpace(c.DefaultQuery("location", ""))
+
+	valid := validation.Validation{}
+	valid.Required(art_id, "文章id丢了")
+	if valid.HasErrors() {
+		for _, err := range valid.Errors {
+			a.error(c, err.Message, "")
+		}
+	}
+
+	ip2int, _:= utils.Ip2Long(ip)
+
+	var pvl = models.PageVisitLog{
+		Ip: ip,
+		Ip2int: ip2int,
+		Location: location,
+		Client: c.Request.UserAgent(),
+		CreateTime: time.Now().Unix(),
+		VisitTimes: 1,
+		Page: fmt.Sprintf("/Details?id=%v",art_id),
+		Log: fmt.Sprintf("%vid为：%v", models.CODE2ERROR[1002],art_id),
+		LatelyTime: time.Now().Unix(),
+	}
+
+	res := models.AddPageVisitLog(pvl, 1)
+	a.success(c, "success", res)
+}

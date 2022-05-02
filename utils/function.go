@@ -5,9 +5,13 @@ import (
 	"crypto/md5"
 	"crypto/sha1"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"gopkg.in/gomail.v2"
 	"io"
+	"math"
 	"math/rand"
+	"net"
 	"sort"
 	"strings"
 	"time"
@@ -57,7 +61,6 @@ func MakeSignature(timestamp, nonce string) string {
  * @return string
  */
 func Md5Encrypt(str string) string {
-	fmt.Println(str)
 	h := md5.New()
 	h.Write([]byte(str))
 	return hex.EncodeToString(h.Sum(nil))
@@ -87,14 +90,88 @@ func DoubleStrMerge(str1, str2 string) string {
 	var newstr string
 	for i := 0; i < pwd_len; i++ {
 		if i < slen1 {
-			child1 := str1[i:i+1]
+			child1 := str1[i : i+1]
 			newstr += child1
 		}
 
 		if i < slen2 {
-			child2 := str2[i:i+1]
+			child2 := str2[i : i+1]
 			newstr += child2
 		}
 	}
 	return newstr
+}
+
+/**
+ * Ip2Long
+ * @Description: ip地址转为int64整型数
+ * @Author: Jazk-Z
+ * @param ip
+ * @return int64
+ */
+func Ip2Long(ip string) (uint64, error) {
+	b := net.ParseIP(ip).To4()
+	if b == nil {
+		return 0, errors.New("invalid ipv4 format")
+	}
+
+	return uint64(b[3]) | uint64(b[2])<<8 | uint64(b[1])<<16 | uint64(b[0])<<24, nil
+}
+
+/**
+ * Long2Ip
+ * @Description:int64整型数转为ip地址
+ * @Author: Jazk-Z
+ * @param ip
+ * @return string
+ */
+func Long2Ip(i uint64) (string, error) {
+	if i > math.MaxUint32 {
+		return "", errors.New("beyond the scope of ipv4")
+	}
+
+	ip := make(net.IP, net.IPv4len)
+	ip[0] = byte(i >> 24)
+	ip[1] = byte(i >> 16)
+	ip[2] = byte(i >> 8)
+	ip[3] = byte(i)
+
+	return ip.String(), nil
+}
+
+/**
+ * SendMail
+ * @Description: 发送邮件
+ * @Author: Jazk-Z
+ * @param mailTo
+ * @param subject
+ * @param body
+ * @return error
+ */
+func SendMail(mailTo []string, subject string, body string) error {
+	// 设置邮箱主体
+	mailConn := map[string]string{
+		"user": "zlztns@sina.com",  // 发送人邮箱（邮箱以自己的为准）
+		"pass": "4ca3835fb4952fe9", // 发送人邮箱的密码，现在可能会需要邮箱 开启授权密码后在pass填写授权码
+		"host": "smtp.sina.com",    // 邮箱服务器
+	}
+
+	m := gomail.NewMessage(
+		// 发送文本时设置编码，防止乱码。 如果txt文本设置了之后还是乱码，那可以将原txt文本在保存时
+		// 就选择utf-8格式保存
+		gomail.SetEncoding(gomail.Base64),
+	)
+	m.SetHeader("From", m.FormatAddress(mailConn["user"], "博客访问报警")) // 添加别名
+	m.SetHeader("To", mailTo...)                                     // 发送给用户(可以多个)
+	m.SetHeader("Subject", subject)                                  // 设置邮件主题
+	m.SetBody("text/html", body)                                     // 设置邮件正文
+
+	/*
+	   创建SMTP客户端，连接到远程的邮件服务器，需要指定服务器地址、端口号、用户名、密码，如果端口号为465的话，
+	   自动开启SSL，这个时候需要指定TLSConfig
+	*/
+	d := gomail.NewDialer(mailConn["host"], 587, mailConn["user"], mailConn["pass"]) // 设置邮件正文
+	// d.TLSConfig = &tls.Config{InsecureSkipVerify: true}
+	err := d.DialAndSend(m)
+	return err
 }
