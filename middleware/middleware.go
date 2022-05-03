@@ -7,6 +7,12 @@ import (
 	"net/http"
 )
 
+/**
+ * AdminMiddleware
+ * @Description: 后台接口中间件
+ * @Author: Jazk-Z
+ * @param c
+ */
 func AdminMiddleware(c *gin.Context) {
 	token := c.GetHeader("Authorization")
 	auid, _ := db.RedisGetInt(token)

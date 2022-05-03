@@ -20,7 +20,6 @@ type Employee struct {
 	Interests []string `json:"interests"`
 }
 
-
 /**
  * init
  * @Description: 初始化连接es
@@ -143,7 +142,6 @@ func gets() {
 			get1.Id, get1.Version, get1.Index, get1.Type)
 	}
 }
-
 
 /**
  * query

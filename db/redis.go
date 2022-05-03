@@ -32,7 +32,6 @@ func RedisGetInt(key string) (int, error) {
 	return 0, err
 }
 
-
 func RedisSetStr(key string, value string, expire int) {
 	res := Redis.Set(conf.REDIS_PREFIX+key, value, time.Duration(expire)*time.Second)
 	fmt.Println("res", res)
@@ -42,14 +41,13 @@ func RedisGetStr(key string) (string, error) {
 	return res, nil
 }
 
-
 func RedisTtl(key string) (time.Duration, error) {
 	res := Redis.TTL(conf.REDIS_PREFIX+key).Val() / 1000000000
 	return res, nil
 }
 
 func RedisDel(key string) (int64, error) {
-	res := Redis.Del(conf.REDIS_PREFIX+key)
+	res := Redis.Del(conf.REDIS_PREFIX + key)
 	return res.Result()
 }
 
@@ -63,13 +61,12 @@ func RedisZRevRange(key string, start, stop int64) ([]string, error) {
 	return res.Result()
 }
 
-
 func RedisZAdd(key string, members redis.Z) (int64, error) {
 	res := Redis.ZAdd(conf.REDIS_PREFIX+key, members)
 	return res.Result()
 }
 
-func RedisZIncrBy(key string, increment float64, member string)()  {
-	res:= Redis.ZIncrBy(conf.REDIS_PREFIX+key, increment, member)
+func RedisZIncrBy(key string, increment float64, member string) () {
+	res := Redis.ZIncrBy(conf.REDIS_PREFIX+key, increment, member)
 	fmt.Println(res)
 }
