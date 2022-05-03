@@ -26,6 +26,8 @@ func (*Article) TableName() string {
 }
 
 const ARTILCE_TOP = "artilce_top"
+const ES_ARTILCE_INDEX = "articles_index"
+const ES_ARTICLES_TYPE = "articles_type"
 
 type HotArt struct {
 	Id          uint64 `gorm:"column(id)" json:"id"`
@@ -85,6 +87,13 @@ func ArtCount() int64 {
  * @return int64
  */
 func ArticleListByCat(limit, offset, cat_id int, keyword string) ([]map[string]interface{}, int64) {
+	var list []map[string]interface{}
+
+	// if keyword != "" {
+	// 	res := db.SearchKeyword(keyword, ES_ARTILCE_INDEX)
+	// 	fmt.Println("es关键词搜索：",res)
+	// 	return list, 10
+	// }
 
 	sel := db.Mysql.Table("blog_article as a")
 	sel.Where("a.is_del = ? and a.is_show = ?", 0, 1)
@@ -103,7 +112,6 @@ func ArticleListByCat(limit, offset, cat_id int, keyword string) ([]map[string]i
 
 	var c int64
 	sel.Count(&c)
-	var list []map[string]interface{}
 	sel.Joins("left join blog_category as c on a.cat_id = c.id")
 	sel.Select("a.*, c.cat_name").Limit(limit)
 	sel.Order("a.add_time desc").Offset(offset).Scan(&list)

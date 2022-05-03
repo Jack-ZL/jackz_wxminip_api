@@ -32,7 +32,6 @@ var CODE2ERROR = []string{
 	1002: "浏览文章",
 }
 
-
 /**
  * AddPageVisitLog
  * @Description: 点击文章——添加访问日志
@@ -42,24 +41,52 @@ var CODE2ERROR = []string{
  * @param view_type
  * @return int64
  */
-func AddPageVisitLog(log PageVisitLog, art_id string, view_type int) int64 {
-	var ac int64
-	db.Mysql.Model(&PageVisitLog{}).Where("ip2int", log.Ip2int).Count(&ac)
-	if ac > 0 {
-		upd := db.Mysql.Model(&PageVisitLog{}).Where("ip2int = ? and page = ?", log.Ip2int, log.Page).Updates(map[string]interface{}{
-			"lately_time": time.Now().Unix(),
-			"visit_times": gorm.Expr("visit_times+?", 1),
-		})
-		ac = upd.RowsAffected
-	} else {
-		add := db.Mysql.Model(&PageVisitLog{}).Create(&log)
-		ac = add.RowsAffected
-	}
+func AddPageVisitLog(log PageVisitLog, art_id string, view_type int) bool {
 
+	// 协程处理日志问题
+	go RecodeViewLog(log, art_id, view_type)
 	// 更新文章浏览次数
 	db.Mysql.Model(&Article{}).Where("id", art_id).Update("view_numbers", gorm.Expr("view_numbers +1"))
 	db.RedisZIncrBy(ARTILCE_TOP, 1, art_id)
 
+	return true
+}
+
+type ArtDoc struct {
+	Id    uint64 `gorm:"column(id)" json:"id"`
+	Title string `gorm:"column(title)" json:"title"`
+}
+
+/**
+ * RecodeViewLog
+ * @Description: 记录访问日志和次数
+ * @Author: Jazk-Z
+ * @param log
+ * @param view_type
+ */
+func RecodeViewLog(log PageVisitLog, art_id string, view_type int) {
+	// es创建索引
+	var art ArtDoc
+	db.Mysql.Model(&Article{}).Where("id", art_id).Find(&art)
+	art_doc, _ := json.Marshal(art)
+	is_has := db.FindIndex(art_id, ES_ARTILCE_INDEX)
+	fmt.Println("es—index是否存在",is_has)
+	if !is_has {
+		res, err := db.CreateIndex(art_id, string(art_doc), ES_ARTILCE_INDEX)
+		fmt.Println("es创建索引：", res, err)
+	}
+
+	// 记录访问日志
+	var ac int64
+	db.Mysql.Model(&PageVisitLog{}).Where("ip2int", log.Ip2int).Count(&ac)
+	if ac > 0 {
+		db.Mysql.Model(&PageVisitLog{}).Where("ip2int = ? and page = ?", log.Ip2int, log.Page).Updates(map[string]interface{}{
+			"lately_time": time.Now().Unix(),
+			"visit_times": gorm.Expr("visit_times+?", 1),
+		})
+	} else {
+		db.Mysql.Model(&PageVisitLog{}).Create(&log)
+	}
 
 	// 发送邮件提醒
 	if view_type == 1 {
@@ -75,6 +102,4 @@ func AddPageVisitLog(log PageVisitLog, art_id string, view_type int) int64 {
 			fmt.Println("发送邮件失败")
 		}
 	}
-
-	return ac
 }

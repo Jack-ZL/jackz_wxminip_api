@@ -12,12 +12,9 @@ import (
 
 var client *elastic.Client
 
-type Employee struct {
-	FirstName string   `json:"first_name"`
-	LastName  string   `json:"last_name"`
-	Age       int      `json:"age"`
-	About     string   `json:"about"`
-	Interests []string `json:"interests"`
+type ArticleDoc struct {
+	Id  string `json:"id"`
+	Doc string `json:"doc"`
 }
 
 /**
@@ -50,48 +47,18 @@ func init() {
  * @Description: 创建
  * @Author: Jazk-Z
  */
-func create() {
+func CreateIndex(id string, doc string, index string) (string, error) {
 	// 使用结构体
-	e1 := Employee{
-		"Jane",
-		"Smith",
-		32,
-		"I like to collect rock albums",
-		[]string{"music"}}
-	put1, err := client.Index().
-		Index("megacorp").
-		Type("employee").
-		Id("1").
-		BodyJson(e1).
-		Do(context.Background())
+	art := ArticleDoc{
+		id,
+		doc,
+	}
+	put, err := client.Index().Index(index).Id(id).BodyJson(art).Do(context.Background())
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("Indexed tweet %s to index s%s, type %s\n", put1.Id, put1.Index, put1.Type)
-
-	// 使用字符串
-	e2 := `{"first_name":"John","last_name":"Smith","age":25,"about":"I love to go rock climbing","interests":["sports","music"]}`
-	put2, err := client.Index().
-		Index("megacorp").
-		Id("2").
-		BodyJson(e2).
-		Do(context.Background())
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("Indexed tweet %s to index s%s, type %s\n", put2.Id, put2.Index, put2.Type)
-
-	e3 := `{"first_name":"Douglas","last_name":"Fir","age":35,"about":"I like to build cabinets","interests":["forestry"]}`
-	put3, err := client.Index().
-		Index("megacorp").
-		Id("3").
-		BodyJson(e3).
-		Do(context.Background())
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("Indexed tweet %s to index s%s, type %s\n", put3.Id, put3.Index, put3.Type)
-
+	fmt.Printf("Indexed tweet %s to index s%s, type %s\n", put.Id, put.Index, put.Type)
+	return put.Result, err
 }
 
 /**
@@ -99,7 +66,7 @@ func create() {
  * @Description: 删除
  * @Author: Jazk-Z
  */
-func delete() {
+func DeleteIndex() {
 	res, err := client.Delete().Index("megacorp").Id("1").Do(context.Background())
 	if err != nil {
 		println(err.Error())
@@ -113,10 +80,9 @@ func delete() {
  * @Description: 修改
  * @Author: Jazk-Z
  */
-func update() {
+func UpdateIndex() {
 	res, err := client.Update().
 		Index("megacorp").
-		Type("employee").
 		Id("2").
 		Doc(map[string]interface{}{"age": 88}).
 		Do(context.Background())
@@ -131,16 +97,18 @@ func update() {
  * @Description: 查找
  * @Author: Jazk-Z
  */
-func gets() {
+func FindIndex(id string, index string)bool{
 	// 通过id查找
-	get1, err := client.Get().Index("megacorp").Type("employee").Id("2").Do(context.Background())
+	res, err := client.Get().Index(index).Id(id).Do(context.Background())
 	if err != nil {
 		panic(err)
 	}
-	if get1.Found {
+	if res.Found {
 		fmt.Printf("Got document %s in version %d from index %s, type %s\n",
-			get1.Id, get1.Version, get1.Index, get1.Type)
+			res.Id, res.Version, res.Index, res.Type)
+		return res.Found
 	}
+	return false
 }
 
 /**
@@ -148,38 +116,38 @@ func gets() {
  * @Description: 搜索
  * @Author: Jazk-Z
  */
-func query() {
+func SearchKeyword(keyword string, index string) {
 	var res *elastic.SearchResult
 	var err error
 	// 取所有
-	res, err = client.Search("megacorp").Type("employee").Do(context.Background())
-	printEmployee(res, err)
+	res, err = client.Search("megacorp").Do(context.Background())
+	PrintArtDoc(res, err)
 
 	// 字段相等
 	q := elastic.NewQueryStringQuery("last_name:Smith")
-	res, err = client.Search("megacorp").Type("employee").Query(q).Do(context.Background())
+	res, err = client.Search("megacorp").Query(q).Do(context.Background())
 	if err != nil {
 		println(err.Error())
 	}
-	printEmployee(res, err)
+	PrintArtDoc(res, err)
 
 	// 条件查询
 	// 年龄大于30岁的
 	boolQ := elastic.NewBoolQuery()
 	boolQ.Must(elastic.NewMatchQuery("last_name", "smith"))
 	boolQ.Filter(elastic.NewRangeQuery("age").Gt(30))
-	res, err = client.Search("megacorp").Type("employee").Query(q).Do(context.Background())
-	printEmployee(res, err)
+	res, err = client.Search("megacorp").Query(q).Do(context.Background())
+	PrintArtDoc(res, err)
 
 	// 短语搜索 搜索about字段中有 rock climbing
 	matchPhraseQuery := elastic.NewMatchPhraseQuery("about", "rock climbing")
-	res, err = client.Search("megacorp").Type("employee").Query(matchPhraseQuery).Do(context.Background())
-	printEmployee(res, err)
+	res, err = client.Search("megacorp").Query(matchPhraseQuery).Do(context.Background())
+	PrintArtDoc(res, err)
 
 	// 分析 interests
 	aggs := elastic.NewTermsAggregation().Field("interests")
-	res, err = client.Search("megacorp").Type("employee").Aggregation("all_interests", aggs).Do(context.Background())
-	printEmployee(res, err)
+	res, err = client.Search("megacorp").Aggregation("all_interests", aggs).Do(context.Background())
+	PrintArtDoc(res, err)
 }
 
 /**
@@ -189,35 +157,31 @@ func query() {
  * @param size
  * @param page
  */
-func list(size, page int) {
+func List(size, page int) {
 	if size < 0 || page < 1 {
 		fmt.Printf("param error")
 		return
 	}
-	res, err := client.Search("megacorp").
-		Type("employee").
-		Size(size).
-		From((page - 1) * size).
-		Do(context.Background())
-	printEmployee(res, err)
+	res, err := client.Search("megacorp").Size(size).From((page - 1) * size).Do(context.Background())
+	PrintArtDoc(res, err)
 
 }
 
 /**
- * printEmployee
- * @Description: 打印查询到的Employee
+ * PrintArtDoc
+ * @Description: 打印查询到的ArtDoc
  * @Author: Jazk-Z
  * @param res
  * @param err
  */
-func printEmployee(res *elastic.SearchResult, err error) {
+func PrintArtDoc(res *elastic.SearchResult, err error) {
 	if err != nil {
 		print(err.Error())
 		return
 	}
-	var typ Employee
+	var typ ArticleDoc
 	for _, item := range res.Each(reflect.TypeOf(typ)) { // 从搜索结果中取数据的方法
-		t := item.(Employee)
+		t := item.(ArticleDoc)
 		fmt.Printf("%#v\n", t)
 	}
 }
