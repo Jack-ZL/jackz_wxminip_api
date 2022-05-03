@@ -22,6 +22,13 @@ func (*Power) TableName() string {
 	return "blog_power"
 }
 
+
+/**
+ * PowerTree
+ * @Description: 后台的左侧菜单tree
+ * @Author: Jazk-Z
+ * @return []map[string]interface{}
+ */
 func PowerTree() []map[string]interface{} {
 	var pp []Power
 	db.Mysql.Model(&Power{}).Where("is_show = ? and parent_id = ?", 1, 0).Order("`order`").Find(&pp)

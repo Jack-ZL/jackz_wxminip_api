@@ -15,7 +15,6 @@ type ArticleController struct {
 	BaseController
 }
 
-
 /**
  * IndexHotArticleList
  * @Description: 获取推荐列表
@@ -24,53 +23,101 @@ type ArticleController struct {
  * @param c
  */
 func (a ArticleController) IndexHotArticleList(c *gin.Context) {
-	limit   := c.DefaultQuery("limit", "7");
+	limit := c.DefaultQuery("limit", "7")
 	res := models.HotArticleList(limit)
 	a.success(c, "success", res)
+	return
 }
 
+
+/**
+ * IndexArticleListByCat
+ * @Description: 首页文章列表
+ * @Author: Jazk-Z
+ * @receiver a
+ * @param c
+ */
 func (a ArticleController) IndexArticleListByCat(c *gin.Context) {
-	page, _:= strconv.Atoi(c.DefaultQuery("page", "1"))
-	limit, _:=  strconv.Atoi(c.DefaultQuery("limit", "6"))
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "6"))
 	cat_id, _ := strconv.Atoi(c.DefaultQuery("cat_id", "0"))
 	keyword := c.DefaultQuery("keyword", "")
 	offset := (page - 1) * limit
 
 	list, total := models.ArticleListByCat(limit, offset, cat_id, keyword)
-	data:= make(map[string]interface{})
+	data := make(map[string]interface{})
 	data["data"] = list
 	data["total"] = total
 	data["url"] = c.Request.Host
 	a.success(c, "success", data)
+	return
 }
 
+
+/**
+ * IndexArticleClick
+ * @Description: 点击文章去详情页
+ * @Author: Jazk-Z
+ * @receiver a
+ * @param c
+ */
 func (a ArticleController) IndexArticleClick(c *gin.Context) {
-	art_id   := c.DefaultQuery("art_id", "0")
-	ip       := strings.TrimSpace(c.DefaultQuery("ip", ""))
+	art_id := c.Query("art_id")
+	ip := strings.TrimSpace(c.DefaultQuery("ip", ""))
 	location := strings.TrimSpace(c.DefaultQuery("location", ""))
 
 	valid := validation.Validation{}
 	valid.Required(art_id, "文章id丢了")
 	if valid.HasErrors() {
 		for _, err := range valid.Errors {
-			a.error(c, err.Message, "")
+			a.error(c, err.Key, "")
+			return
 		}
 	}
 
-	ip2int, _:= utils.Ip2Long(ip)
+	ip2int, _ := utils.Ip2Long(ip)
 
 	var pvl = models.PageVisitLog{
-		Ip: ip,
-		Ip2int: ip2int,
-		Location: location,
-		Client: c.Request.UserAgent(),
+		Ip:         ip,
+		Ip2int:     ip2int,
+		Location:   location,
+		Client:     c.Request.UserAgent(),
 		CreateTime: time.Now().Unix(),
 		VisitTimes: 1,
-		Page: fmt.Sprintf("/Details?id=%v",art_id),
-		Log: fmt.Sprintf("%vid为：%v", models.CODE2ERROR[1002],art_id),
+		Page:       fmt.Sprintf("/Details?id=%v", art_id),
+		Log:        fmt.Sprintf("%vid为：%v", models.CODE2ERROR[1002], art_id),
 		LatelyTime: time.Now().Unix(),
 	}
 
-	res := models.AddPageVisitLog(pvl, 1)
+	res := models.AddPageVisitLog(pvl, art_id, 1)
 	a.success(c, "success", res)
+	return
+}
+
+
+/**
+ * IndexArticleDetail
+ * @Description: 通过id获取文章详情
+ * @Author: Jazk-Z
+ * @receiver a
+ * @param c
+ */
+func (a ArticleController) IndexArticleDetail(c *gin.Context) {
+	art_id := c.Query("id")
+	valid := validation.Validation{}
+	valid.Required(art_id, "文章id丢了")
+	if valid.HasErrors() {
+		for _, err := range valid.Errors {
+			a.error(c, err.Key, "")
+			return
+		}
+	}
+
+	ad, ct := models.ArticleDetailById(art_id)
+	if ct == 0 {
+		a.error(c, "文章不存在", "")
+		return
+	}
+	a.success(c, "success", ad)
+	return
 }

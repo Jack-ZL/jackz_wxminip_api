@@ -22,6 +22,14 @@ func (*Admin) TableName() string {
 	return "blog_admin"
 }
 
+/**
+ * AdminUserInfo
+ * @Description: 后台登录用户信息
+ * @Author: Jazk-Z
+ * @param where
+ * @return Admin
+ * @return int64
+ */
 func AdminUserInfo(where string) (Admin, int64) {
 	var a Admin
 	sel := db.Mysql.Model(&Admin{}).Where(where).Find(&a)

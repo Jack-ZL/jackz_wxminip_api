@@ -68,3 +68,8 @@ func RedisZAdd(key string, members redis.Z) (int64, error) {
 	res := Redis.ZAdd(conf.REDIS_PREFIX+key, members)
 	return res.Result()
 }
+
+func RedisZIncrBy(key string, increment float64, member string)()  {
+	res:= Redis.ZIncrBy(conf.REDIS_PREFIX+key, increment, member)
+	fmt.Println(res)
+}

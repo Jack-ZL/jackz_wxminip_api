@@ -4,5 +4,21 @@
 基于gin框架的blog api项目
 #### 语言：golang
 
-##### ini：配置读取
-##### gorm：数据库
+##### 配置读取：
+`github.com/go-ini/ini`
+
+##### 操作数据库：
+`gorm.io/driver/mysql`
+
+`gorm.io/gorm`
+
+##### Elasticsearch：
+`github.com/olivere/elastic/v7`
+
+##### redis：
+`github.com/go-redis/redis`
+
+##### 参数校验：
+`github.com/keemi-zhou/validation`
+
+

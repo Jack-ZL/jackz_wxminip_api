@@ -32,7 +32,8 @@ func (u AdminController) AdminUserLogin(c *gin.Context) {
 
 	if valid.HasErrors() {
 		for _, err := range valid.Errors {
-			u.error(c, err.Message, "")
+			u.error(c, err.Key, "")
+			return
 		}
 	}
 
@@ -99,4 +100,5 @@ func (u AdminController) AdminLogout(c *gin.Context) {
 	c.Set("auid", 0)
 
 	u.success(c, "success_logout", "")
+	return
 }

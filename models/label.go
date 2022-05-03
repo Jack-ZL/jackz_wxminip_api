@@ -22,6 +22,15 @@ type Ll struct {
 	Id        int    `gorm:"column(id)" json:"id"`
 	LabelName string `gorm:"column(label_name)" json:"label_name"`
 }
+
+/**
+ * LabelList
+ * @Description: 首页标签
+ * @Author: Jazk-Z
+ * @param where
+ * @param field
+ * @return []Ll
+ */
 func LabelList(where, field string) []Ll {
 	var a []Ll
 	db.Mysql.Model(&Label{}).Where(where).Select(field).Scan(&a)

@@ -32,7 +32,17 @@ var CODE2ERROR = []string{
 	1002: "浏览文章",
 }
 
-func AddPageVisitLog(log PageVisitLog, view_type int) int64 {
+
+/**
+ * AddPageVisitLog
+ * @Description: 点击文章——添加访问日志
+ * @Author: Jazk-Z
+ * @param log
+ * @param art_id
+ * @param view_type
+ * @return int64
+ */
+func AddPageVisitLog(log PageVisitLog, art_id string, view_type int) int64 {
 	var ac int64
 	db.Mysql.Model(&PageVisitLog{}).Where("ip2int", log.Ip2int).Count(&ac)
 	if ac > 0 {
@@ -46,6 +56,12 @@ func AddPageVisitLog(log PageVisitLog, view_type int) int64 {
 		ac = add.RowsAffected
 	}
 
+	// 更新文章浏览次数
+	db.Mysql.Model(&Article{}).Where("id", art_id).Update("view_numbers", gorm.Expr("view_numbers +1"))
+	db.RedisZIncrBy(ARTILCE_TOP, 1, art_id)
+
+
+	// 发送邮件提醒
 	if view_type == 1 {
 		// 邮件接收方，可以是多个接收人
 		mailTo := []string{

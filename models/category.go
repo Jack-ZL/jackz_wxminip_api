@@ -21,6 +21,13 @@ func (*Category) TableName() string {
 	return "blog_category"
 }
 
+
+/**
+ * CategoryTree
+ * @Description: 首页栏目分类树
+ * @Author: Jazk-Z
+ * @return []map[string]interface{}
+ */
 func CategoryTree() []map[string]interface{} {
 	var pp []Category
 	db.Mysql.Model(&Category{}).Where("is_show = 1 and is_del = 0 and parent_id = 0").Order("`order`").Find(&pp)
@@ -58,6 +65,14 @@ type CatB struct {
 	Name string `gorm:"column(name)" json:"name"`
 }
 
+
+/**
+ * CatBreadcrumb
+ * @Description: 首页面包屑
+ * @Author: Jazk-Z
+ * @param cat
+ * @return []CatB
+ */
 func CatBreadcrumb(cat int) []CatB {
 	var catb []CatB
 	cc := CatB{}

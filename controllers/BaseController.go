@@ -23,6 +23,7 @@ func (b BaseController) success(c *gin.Context, api ...interface{}) {
 		Message: api[0],
 		Data:    api[1],
 	})
+	return
 }
 
 func (b BaseController) error(c *gin.Context, api ...interface{}) {
@@ -31,4 +32,5 @@ func (b BaseController) error(c *gin.Context, api ...interface{}) {
 		Message: api[0],
 		Data:    api[1],
 	})
+	return
 }

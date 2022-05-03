@@ -27,12 +27,13 @@ func ApiInit(r *gin.Engine) {
 	// 前端接口路由组
 	Api := r.Group("/i")
 	{
-		Api.GET("/catree", controllers.CategoryController{}.IndexCatTree)
-		Api.GET("/labels", controllers.LabelController{}.IndexLabel)
-		Api.GET("/hotart", controllers.ArticleController{}.IndexHotArticleList)
-		Api.GET("/artcat", controllers.ArticleController{}.IndexArticleListByCat)
-		Api.GET("/breadcrumb", controllers.CategoryController{}.IndexCatBreadcrumb)
-		Api.GET("/art_click", controllers.ArticleController{}.IndexArticleClick)
+		Api.GET("/catree", controllers.CategoryController{}.IndexCatTree)           // 首页栏目分类树
+		Api.GET("/labels", controllers.LabelController{}.IndexLabel)                // 首页标签
+		Api.GET("/hotart", controllers.ArticleController{}.IndexHotArticleList)     // 首推荐文章列表
+		Api.GET("/artcat", controllers.ArticleController{}.IndexArticleListByCat)   // 首页文章列表
+		Api.GET("/breadcrumb", controllers.CategoryController{}.IndexCatBreadcrumb) // 首页面包屑
+		Api.GET("/art_click", controllers.ArticleController{}.IndexArticleClick)    // 点击文章去详情页
+		Api.GET("/art_detail", controllers.ArticleController{}.IndexArticleDetail)  // 通过id获取文章详情
 
 	}
 

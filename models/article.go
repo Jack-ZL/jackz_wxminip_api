@@ -33,6 +33,13 @@ type HotArt struct {
 	ViewNumbers int    `gorm:"column(view_numbers)" json:"view_numbers"`
 }
 
+/**
+ * HotArticleList
+ * @Description: 首推荐文章列表
+ * @Author: Jazk-Z
+ * @param limit
+ * @return []HotArt
+ */
 func HotArticleList(limit string) []HotArt {
 	li, _ := strconv.Atoi(limit)
 	hot_art_exixt, _ := db.RedisExists(ARTILCE_TOP)
@@ -65,6 +72,18 @@ func ArtCount() int64 {
 	return ac
 }
 
+
+/**
+ * ArticleListByCat
+ * @Description: 首页文章列表
+ * @Author: Jazk-Z
+ * @param limit
+ * @param offset
+ * @param cat_id
+ * @param keyword
+ * @return []map[string]interface{}
+ * @return int64
+ */
 func ArticleListByCat(limit, offset, cat_id int, keyword string) ([]map[string]interface{}, int64) {
 
 	sel := db.Mysql.Table("blog_article as a")
@@ -89,4 +108,29 @@ func ArticleListByCat(limit, offset, cat_id int, keyword string) ([]map[string]i
 	sel.Select("a.*, c.cat_name").Limit(limit)
 	sel.Order("a.add_time desc").Offset(offset).Scan(&list)
 	return list, c
+}
+
+/**
+ * ArticleDetailById
+ * @Description: 通过id获取文章详情
+ * @Author: Jazk-Z
+ * @param id
+ * @return map[string]interface{}
+ * @return int64
+ */
+func ArticleDetailById(id string) (map[string]interface{}, int64) {
+	var c int64
+	var ad map[string]interface{}
+
+	db.Mysql.Model(&Article{}).Where("id", id).Count(&c)
+	if c == 0 {
+		return ad, c
+	}
+	sel := db.Mysql.Table("blog_article as a")
+	sel.Joins("left join blog_category as c on a.cat_id=c.id")
+	sel.Joins("left join blog_label as l on a.label_id=l.id")
+	sel.Where("a.is_del = ? and a.is_show =? and a.id = ?", 0, 1, id)
+	sel.Select("a.*, c.cat_name, l.label_name")
+	sel.Scan(&ad)
+	return ad, c
 }
