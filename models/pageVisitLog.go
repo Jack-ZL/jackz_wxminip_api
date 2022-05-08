@@ -42,7 +42,6 @@ var CODE2ERROR = []string{
  * @return int64
  */
 func AddPageVisitLog(log PageVisitLog, art_id string, view_type int) bool {
-
 	// 协程处理日志问题
 	go RecodeViewLog(log, art_id, view_type)
 	// 更新文章浏览次数
@@ -71,10 +70,10 @@ func RecodeViewLog(log PageVisitLog, art_id string, view_type int) {
 	art_doc, _ := json.Marshal(art)
 	is_has := db.FindIndex(art_id, ES_ARTILCE_INDEX)
 	fmt.Println("es—index是否存在",is_has)
-	if !is_has {
+	// if !is_has {
 		res, err := db.CreateIndex(art_id, string(art_doc), ES_ARTILCE_INDEX)
 		fmt.Println("es创建索引：", res, err)
-	}
+	// }
 
 	// 记录访问日志
 	var ac int64

@@ -32,6 +32,7 @@ const ES_ARTICLES_TYPE = "articles_type"
 type HotArt struct {
 	Id          uint64 `gorm:"column(id)" json:"id"`
 	Title       string `gorm:"column(title)" json:"title"`
+	CatId       int    `gorm:"column(cat_id)" json:"cat_id"`
 	ViewNumbers int    `gorm:"column(view_numbers)" json:"view_numbers"`
 }
 
@@ -74,7 +75,6 @@ func ArtCount() int64 {
 	return ac
 }
 
-
 /**
  * ArticleListByCat
  * @Description: 首页文章列表
@@ -86,16 +86,18 @@ func ArtCount() int64 {
  * @return []map[string]interface{}
  * @return int64
  */
-func ArticleListByCat(limit, offset, cat_id int, keyword string) ([]map[string]interface{}, int64) {
+func ArticleListByCat(limit, offset, cat_id, lid int, keyword string) ([]map[string]interface{}, int64) {
 	var list []map[string]interface{}
-
-	// if keyword != "" {
-	// 	res := db.SearchKeyword(keyword, ES_ARTILCE_INDEX)
-	// 	fmt.Println("es关键词搜索：",res)
-	// 	return list, 10
-	// }
-
 	sel := db.Mysql.Table("blog_article as a")
+
+	if keyword != "" {
+		ids, err := db.SearchKeyword(keyword, ES_ARTILCE_INDEX)
+		if err != nil {
+			return list, 0
+		}
+		sel.Where("a.id in (?)", ids)
+	}
+
 	sel.Where("a.is_del = ? and a.is_show = ?", 0, 1)
 
 	if cat_id > 0 {
@@ -104,10 +106,12 @@ func ArticleListByCat(limit, offset, cat_id int, keyword string) ([]map[string]i
 		if cat_info.ParentId == 0 {
 			var cat_ids []int
 			db.Mysql.Model(&Category{}).Where("parent_id", cat_id).Select("id").Scan(&cat_ids)
-			sel.Where("cat_id in (?)", cat_ids)
+			sel.Where("a.cat_id in (?)", cat_ids)
 		} else {
-			sel.Where("cat_id", cat_id)
+			sel.Where("a.cat_id", cat_id)
 		}
+	} else if lid > 0 {
+		sel.Where("a.label_id", lid)
 	}
 
 	var c int64

@@ -40,11 +40,12 @@ func (a ArticleController) IndexHotArticleList(c *gin.Context) {
 func (a ArticleController) IndexArticleListByCat(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "6"))
-	cat_id, _ := strconv.Atoi(c.DefaultQuery("cat_id", "0"))
+	cat_id, _ := strconv.Atoi(c.DefaultQuery("cid", "0"))
+	lid, _ := strconv.Atoi(c.DefaultQuery("lid", "0"))
 	keyword := c.DefaultQuery("keyword", "")
 	offset := (page - 1) * limit
 
-	list, total := models.ArticleListByCat(limit, offset, cat_id, keyword)
+	list, total := models.ArticleListByCat(limit, offset, cat_id, lid, keyword)
 	data := make(map[string]interface{})
 	data["data"] = list
 	data["total"] = total

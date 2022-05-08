@@ -21,7 +21,6 @@ func (*Category) TableName() string {
 	return "blog_category"
 }
 
-
 /**
  * CategoryTree
  * @Description: 首页栏目分类树
@@ -65,7 +64,6 @@ type CatB struct {
 	Name string `gorm:"column(name)" json:"name"`
 }
 
-
 /**
  * CatBreadcrumb
  * @Description: 首页面包屑
@@ -73,17 +71,18 @@ type CatB struct {
  * @param cat
  * @return []CatB
  */
-func CatBreadcrumb(cat int) []CatB {
+func CatBreadcrumb(cid, lid int) []CatB {
 	var catb []CatB
 	cc := CatB{}
 	cc.Id = 0
 	cc.Name = "全部"
-	if cat == 0 {
+	if (cid + lid) == 0 {
 		catb = append(catb, cc)
 		return catb
-	} else {
+	}
+	if cid > 0 {
 		var c Category
-		db.Mysql.Model(&Category{}).Where("id", cat).Scan(&c)
+		db.Mysql.Model(&Category{}).Where("id", cid).Scan(&c)
 		if c.ParentId == 0 {
 			catb = append(catb, cc)
 
@@ -103,4 +102,16 @@ func CatBreadcrumb(cat int) []CatB {
 		}
 		return catb
 	}
+	if lid > 0 {
+		catb = append(catb, cc)
+
+		var l Label
+		db.Mysql.First(&l, lid)
+		cc.Id = l.Id
+		cc.Name = l.LabelName
+		catb = append(catb, cc)
+		return catb
+	}
+	return catb
+
 }

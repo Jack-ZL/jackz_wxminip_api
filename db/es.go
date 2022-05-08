@@ -97,7 +97,7 @@ func UpdateIndex() {
  * @Description: 查找
  * @Author: Jazk-Z
  */
-func FindIndex(id string, index string)bool{
+func FindIndex(id string, index string) bool {
 	// 通过id查找
 	res, err := client.Get().Index(index).Id(id).Do(context.Background())
 	if err != nil {
@@ -116,38 +116,39 @@ func FindIndex(id string, index string)bool{
  * @Description: 搜索
  * @Author: Jazk-Z
  */
-func SearchKeyword(keyword string, index string) {
+func SearchKeyword(keyword string, index string) ([]interface{}, error) {
 	var res *elastic.SearchResult
 	var err error
 	// 取所有
-	res, err = client.Search("megacorp").Do(context.Background())
-	PrintArtDoc(res, err)
+	// res, err = client.Search(index).Do(context.Background())
+	// PrintArtDoc(res, err)
 
-	// 字段相等
-	q := elastic.NewQueryStringQuery("last_name:Smith")
-	res, err = client.Search("megacorp").Query(q).Do(context.Background())
-	if err != nil {
-		println(err.Error())
-	}
-	PrintArtDoc(res, err)
-
-	// 条件查询
-	// 年龄大于30岁的
-	boolQ := elastic.NewBoolQuery()
-	boolQ.Must(elastic.NewMatchQuery("last_name", "smith"))
-	boolQ.Filter(elastic.NewRangeQuery("age").Gt(30))
-	res, err = client.Search("megacorp").Query(q).Do(context.Background())
-	PrintArtDoc(res, err)
+	// // 字段相等
+	// q := elastic.NewQueryStringQuery("last_name:Smith")
+	// res, err = client.Search("megacorp").Query(q).Do(context.Background())
+	// if err != nil {
+	// 	println(err.Error())
+	// }
+	// PrintArtDoc(res, err)
+	//
+	// // 条件查询
+	// // 年龄大于30岁的
+	// boolQ := elastic.NewBoolQuery()
+	// boolQ.Must(elastic.NewMatchQuery("last_name", "smith"))
+	// boolQ.Filter(elastic.NewRangeQuery("age").Gt(30))
+	// res, err = client.Search("megacorp").Query(q).Do(context.Background())
+	// PrintArtDoc(res, err)
 
 	// 短语搜索 搜索about字段中有 rock climbing
-	matchPhraseQuery := elastic.NewMatchPhraseQuery("about", "rock climbing")
-	res, err = client.Search("megacorp").Query(matchPhraseQuery).Do(context.Background())
-	PrintArtDoc(res, err)
+	matchPhraseQuery := elastic.NewMatchPhraseQuery("doc", keyword)
+	res, err = client.Search(index).Query(matchPhraseQuery).Do(context.Background())
+	list := PrintArtDoc(res, err)
+	return list, err
 
-	// 分析 interests
-	aggs := elastic.NewTermsAggregation().Field("interests")
-	res, err = client.Search("megacorp").Aggregation("all_interests", aggs).Do(context.Background())
-	PrintArtDoc(res, err)
+	// // 分析 interests
+	// aggs := elastic.NewTermsAggregation().Field("interests")
+	// res, err = client.Search("megacorp").Aggregation("all_interests", aggs).Do(context.Background())
+	// PrintArtDoc(res, err)
 }
 
 /**
@@ -164,7 +165,6 @@ func List(size, page int) {
 	}
 	res, err := client.Search("megacorp").Size(size).From((page - 1) * size).Do(context.Background())
 	PrintArtDoc(res, err)
-
 }
 
 /**
@@ -174,14 +174,17 @@ func List(size, page int) {
  * @param res
  * @param err
  */
-func PrintArtDoc(res *elastic.SearchResult, err error) {
+func PrintArtDoc(res *elastic.SearchResult, err error) []interface{} {
+	var search_res []interface{}
+
 	if err != nil {
 		print(err.Error())
-		return
+		return search_res
 	}
-	var typ ArticleDoc
-	for _, item := range res.Each(reflect.TypeOf(typ)) { // 从搜索结果中取数据的方法
+	var doc ArticleDoc
+	for _, item := range res.Each(reflect.TypeOf(doc)) { // 从搜索结果中取数据的方法
 		t := item.(ArticleDoc)
-		fmt.Printf("%#v\n", t)
+		search_res = append(search_res, t.Id)
 	}
+	return search_res
 }

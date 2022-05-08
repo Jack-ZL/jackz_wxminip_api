@@ -30,7 +30,7 @@ func ApiInit(r *gin.Engine) {
 		Api.GET("/catree", controllers.CategoryController{}.IndexCatTree)           // 首页栏目分类树
 		Api.GET("/labels", controllers.LabelController{}.IndexLabel)                // 首页标签
 		Api.GET("/hotart", controllers.ArticleController{}.IndexHotArticleList)     // 首推荐文章列表
-		Api.GET("/artcat", controllers.ArticleController{}.IndexArticleListByCat)   // 首页文章列表
+		Api.GET("/art_list", controllers.ArticleController{}.IndexArticleListByCat) // 首页文章列表
 		Api.GET("/breadcrumb", controllers.CategoryController{}.IndexCatBreadcrumb) // 首页面包屑
 		Api.GET("/art_click", controllers.ArticleController{}.IndexArticleClick)    // 点击文章去详情页
 		Api.GET("/art_detail", controllers.ArticleController{}.IndexArticleDetail)  // 通过id获取文章详情

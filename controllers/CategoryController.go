@@ -32,9 +32,10 @@ func (cc CategoryController) IndexCatTree(c *gin.Context) {
  * @param c
  */
 func (cc CategoryController) IndexCatBreadcrumb(c *gin.Context) {
-	cat_id, _ := strconv.Atoi(c.DefaultQuery("cat", "0"))
+	cid, _ := strconv.Atoi(c.DefaultQuery("cid", "0"))
+	lid, _ := strconv.Atoi(c.DefaultQuery("lid", "0"))
 
-	cb := models.CatBreadcrumb(cat_id)
+	cb := models.CatBreadcrumb(cid, lid)
 	cc.success(c, "success", cb)
 	return
 }
