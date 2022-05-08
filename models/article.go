@@ -27,7 +27,8 @@ func (*Article) TableName() string {
 
 const ARTILCE_TOP = "artilce_top"
 const ES_ARTILCE_INDEX = "articles_index"
-const ES_ARTICLES_TYPE = "articles_type"
+const ES_LABEL_INDEX = "label_index"
+const ES_CATEGORY_INDEX = "category_index"
 
 type HotArt struct {
 	Id          uint64 `gorm:"column(id)" json:"id"`
@@ -86,7 +87,7 @@ func ArtCount() int64 {
  * @return []map[string]interface{}
  * @return int64
  */
-func ArticleListByCat(limit, offset, cat_id, lid int, keyword string) ([]map[string]interface{}, int64) {
+func ArticleListByCat(limit, offset, cat_id, lid int, keyword string, action_type int) ([]map[string]interface{}, int64) {
 	var list []map[string]interface{}
 	sel := db.Mysql.Table("blog_article as a")
 
@@ -98,22 +99,23 @@ func ArticleListByCat(limit, offset, cat_id, lid int, keyword string) ([]map[str
 		sel.Where("a.id in (?)", ids)
 	}
 
-	sel.Where("a.is_del = ? and a.is_show = ?", 0, 1)
+	if action_type == 0 {
+		sel.Where("a.is_del = ? and a.is_show = ?", 0, 1)
 
-	if cat_id > 0 {
-		var cat_info Category
-		db.Mysql.Model(&Category{}).Where("id", cat_id).Scan(&cat_info)
-		if cat_info.ParentId == 0 {
-			var cat_ids []int
-			db.Mysql.Model(&Category{}).Where("parent_id", cat_id).Select("id").Scan(&cat_ids)
-			sel.Where("a.cat_id in (?)", cat_ids)
-		} else {
-			sel.Where("a.cat_id", cat_id)
+		if cat_id > 0 {
+			var cat_info Category
+			db.Mysql.Model(&Category{}).Where("id", cat_id).Scan(&cat_info)
+			if cat_info.ParentId == 0 {
+				var cat_ids []int
+				db.Mysql.Model(&Category{}).Where("parent_id", cat_id).Select("id").Scan(&cat_ids)
+				sel.Where("a.cat_id in (?)", cat_ids)
+			} else {
+				sel.Where("a.cat_id", cat_id)
+			}
+		} else if lid > 0 {
+			sel.Where("a.label_id", lid)
 		}
-	} else if lid > 0 {
-		sel.Where("a.label_id", lid)
 	}
-
 	var c int64
 	sel.Count(&c)
 	sel.Joins("left join blog_category as c on a.cat_id = c.id")

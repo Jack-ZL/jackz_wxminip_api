@@ -115,3 +115,19 @@ func CatBreadcrumb(cid, lid int) []CatB {
 	return catb
 
 }
+
+func AdminCategoryList(limit, offset int, field, keyword string) ([]Category, int64) {
+	var a []Category
+	var c int64
+	l := db.Mysql.Model(&Category{})
+	if keyword != "" {
+		ids, err := db.SearchKeyword(keyword, ES_CATEGORY_INDEX)
+		if err != nil {
+			return a, 0
+		}
+		l.Where("id in (?)", ids)
+	}
+	l.Count(&c)
+	l.Select(field).Order("add_time desc").Limit(limit).Offset(offset).Scan(&a)
+	return a, c
+}

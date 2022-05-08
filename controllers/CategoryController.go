@@ -4,12 +4,12 @@ import (
 	"blog_api/models"
 	"github.com/gin-gonic/gin"
 	"strconv"
+	"strings"
 )
 
 type CategoryController struct {
 	BaseController
 }
-
 
 /**
  * IndexCatTree
@@ -37,5 +37,26 @@ func (cc CategoryController) IndexCatBreadcrumb(c *gin.Context) {
 
 	cb := models.CatBreadcrumb(cid, lid)
 	cc.success(c, "success", cb)
+	return
+}
+
+/**
+ * AdminCategoryList
+ * @Description: 管理后台——分类栏目列表
+ * @Author: Jazk-Z
+ * @receiver l
+ * @param c
+ */
+func (l CategoryController) AdminCategoryList(c *gin.Context) {
+	keyword := strings.TrimSpace(c.DefaultQuery("keyword", ""))
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "13"))
+	offset := (page - 1) * limit
+
+	clist, count := models.AdminCategoryList(limit, offset, "*", keyword)
+	data := make(map[string]interface{})
+	data["list"] = clist
+	data["count"] = count
+	l.success(c, "success", data)
 	return
 }

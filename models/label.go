@@ -36,3 +36,19 @@ func LabelList(where, field string) []Ll {
 	db.Mysql.Model(&Label{}).Where(where).Select(field).Scan(&a)
 	return a
 }
+
+func AdminLabelList(limit, offset int, field, keyword string) ([]Label, int64) {
+	var a []Label
+	var c int64
+	l := db.Mysql.Model(&Label{})
+	if keyword != "" {
+		ids, err := db.SearchKeyword(keyword, ES_LABEL_INDEX)
+		if err != nil {
+			return a, 0
+		}
+		l.Where("id in (?)", ids)
+	}
+	l.Count(&c)
+	l.Select(field).Order("add_time desc").Limit(limit).Offset(offset).Scan(&a)
+	return a, c
+}

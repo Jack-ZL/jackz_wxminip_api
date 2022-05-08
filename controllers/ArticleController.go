@@ -45,7 +45,7 @@ func (a ArticleController) IndexArticleListByCat(c *gin.Context) {
 	keyword := c.DefaultQuery("keyword", "")
 	offset := (page - 1) * limit
 
-	list, total := models.ArticleListByCat(limit, offset, cat_id, lid, keyword)
+	list, total := models.ArticleListByCat(limit, offset, cat_id, lid, keyword, 0)
 	data := make(map[string]interface{})
 	data["data"] = list
 	data["total"] = total
@@ -120,5 +120,29 @@ func (a ArticleController) IndexArticleDetail(c *gin.Context) {
 		return
 	}
 	a.success(c, "success", ad)
+	return
+}
+
+
+/**
+ * AdminArticleList
+ * @Description: 管理后台——文章列表
+ * @Author: Jazk-Z
+ * @receiver a
+ * @param c
+ */
+func (a ArticleController) AdminArticleList(c *gin.Context) {
+	keyword := strings.TrimSpace(c.DefaultQuery("keyword", ""))
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
+	offset := (page - 1) * limit
+
+	list, total := models.ArticleListByCat(limit, offset, 0, 0, keyword, 1)
+
+	data := make(map[string]interface{})
+	data["data"] = list
+	data["total"] = total
+	data["url"] = c.Request.Host
+	a.success(c, "success", data)
 	return
 }
