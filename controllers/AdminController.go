@@ -84,7 +84,6 @@ func (u AdminController) AdminDataPanel(c *gin.Context) {
 	return
 }
 
-
 /**
  * AdminLogout
  * @Description: 后台退出登录
@@ -94,11 +93,78 @@ func (u AdminController) AdminDataPanel(c *gin.Context) {
  */
 func (u AdminController) AdminLogout(c *gin.Context) {
 	auid, _ := c.Get("auid")
-	token := utils.Md5Encrypt(fmt.Sprintf("%v",auid))
+	token := utils.Md5Encrypt(fmt.Sprintf("%v", auid))
 	res, err := db.RedisDel(token)
-	fmt.Println("退出登录删除redis：",res, err)
+	fmt.Println("退出登录删除redis：", res, err)
 	c.Set("auid", 0)
 
 	u.success(c, "success_logout", "")
+	return
+}
+
+/**
+ * AdminLoginPwdEdit
+ * @Description: 管理后台用户密码重置
+ * @Author: Jazk-Z
+ * @receiver u
+ * @param c
+ */
+func (u AdminController) AdminLoginPwdEdit(c *gin.Context) {
+	new_password := strings.TrimSpace(c.Query("new_password"))
+	confirm_password := strings.TrimSpace(c.Query("confirm_password"))
+	login_user := strings.TrimSpace(c.Query("login_user"))
+	old_password := strings.TrimSpace(c.Query("old_password"))
+
+	valid := validation.Validation{}
+	valid.Required(new_password, "新密码不能为空")
+	valid.Required(confirm_password, "确认密码不能为空")
+	valid.Required(login_user, "当前登录用户不能为空")
+	valid.Required(old_password, "旧密码不能为空")
+	if valid.HasErrors() {
+		for _, err := range valid.Errors {
+			u.error(c, err.Key, "")
+			return
+		}
+	}
+
+	if new_password != confirm_password {
+		u.error(c, "两次密码输入不一致", "")
+		return
+	}
+
+	where := fmt.Sprintf("username = '%s'", login_user)
+	auinfo, row := models.AdminUserInfo(where)
+	if row == 0 {
+		u.error(c, "该登录用户不存在", "")
+		return
+	}
+
+	pwdtmp := utils.DoubleStrMerge(old_password, auinfo.Salt)
+	passwordEncrypt := utils.Md5Encrypt(pwdtmp)
+	if passwordEncrypt != auinfo.Password {
+		u.error(c, "旧密码错误", "")
+		return
+	}
+
+	new_salt := utils.GetRandomString(8)
+	new_pwdtmp := utils.DoubleStrMerge(new_password, new_salt)
+	new_passwordEncrypt := utils.Md5Encrypt(new_pwdtmp)
+	data := make(map[string]interface{})
+	data["password"] = new_passwordEncrypt
+	data["salt"] = new_salt
+	data["update_time"] = time.Now().Unix()
+	auid, has := c.Get("auid")
+	upd_where := ""
+	if has {
+		upd_where = fmt.Sprintf("id = %v and username = '%v'", auid, login_user)
+	} else {
+		upd_where = fmt.Sprintf("username = '%v'", login_user)
+	}
+	res := models.AdminUserUpdate(data, upd_where)
+	if res > 0 {
+		u.success(c, "密码重置成功", "")
+		return
+	}
+	u.error(c, "密码重置失败", "")
 	return
 }

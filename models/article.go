@@ -29,6 +29,7 @@ const ARTILCE_TOP = "artilce_top"
 const ES_ARTILCE_INDEX = "articles_index"
 const ES_LABEL_INDEX = "label_index"
 const ES_CATEGORY_INDEX = "category_index"
+const ES_SET_INDEX = "set_index"
 
 type HotArt struct {
 	Id          uint64 `gorm:"column(id)" json:"id"`

@@ -21,7 +21,7 @@ func AdminMiddleware(c *gin.Context) {
 		c.Set("auid", auid)
 		c.AbortWithStatusJSON(http.StatusOK, gin.H{
 			"code":    50014,
-			"message": "token已失效，重新授权登录",
+			"message": "token已失效，重新登录",
 			"data":    "",
 		})
 		return

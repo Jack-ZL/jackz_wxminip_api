@@ -102,3 +102,20 @@ func RecodeViewLog(log PageVisitLog, art_id string, view_type int) {
 		}
 	}
 }
+
+
+func AdminPvl(limit, offset int, field, keyword string) ([]PageVisitLog, int64) {
+	var a []PageVisitLog
+	var c int64
+	l := db.Mysql.Model(&PageVisitLog{})
+	if keyword != "" {
+		ids, err := db.SearchKeyword(keyword, ES_LABEL_INDEX)
+		if err != nil {
+			return a, 0
+		}
+		l.Where("id in (?)", ids)
+	}
+	l.Count(&c)
+	l.Select(field).Order("create_time desc").Limit(limit).Offset(offset).Scan(&a)
+	return a, c
+}

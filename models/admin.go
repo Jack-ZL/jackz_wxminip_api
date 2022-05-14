@@ -35,3 +35,8 @@ func AdminUserInfo(where string) (Admin, int64) {
 	sel := db.Mysql.Model(&Admin{}).Where(where).Find(&a)
 	return a, sel.RowsAffected
 }
+
+func AdminUserUpdate(data interface{}, where string) int64 {
+	upd := db.Mysql.Model(&Admin{}).Where(where).Updates(data)
+	return upd.RowsAffected
+}
