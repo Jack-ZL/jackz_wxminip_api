@@ -71,7 +71,7 @@ func (u AdminController) AdminDataPanel(c *gin.Context) {
 	data_panel := map[string]interface{}{
 		"art_count":     models.ArtCount(),
 		"date":          time.Now().Format("2006-01-02"),
-		"php":           "7.3.28（NTS）",
+		"go":            "go1.16.3",
 		"sql":           "MySQL-5.7.34",
 		"server":        "Nginx-1.18.0",
 		"system":        "CentOS Linux release 7.7.1908 (Core)",
