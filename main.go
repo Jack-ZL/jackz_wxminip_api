@@ -3,6 +3,7 @@ package main
 import (
 	"blog_api/routers"
 	"github.com/gin-gonic/gin"
+	"net/http"
 )
 
 func main() {
@@ -12,7 +13,7 @@ func main() {
 	param1：静态文件路由，可以自定义任意名字
 	param2：静态文件实际的目录
 	*/
-	r.Static("/static", "/static")
+	r.StaticFS("/static", http.Dir("./static"))
 	routers.ApiInit(r)
 
 	// 启动一个web服务（端口可以自定义）

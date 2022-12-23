@@ -29,7 +29,6 @@ func (a ArticleController) IndexHotArticleList(c *gin.Context) {
 	return
 }
 
-
 /**
  * IndexArticleListByCat
  * @Description: 首页文章列表
@@ -49,11 +48,10 @@ func (a ArticleController) IndexArticleListByCat(c *gin.Context) {
 	data := make(map[string]interface{})
 	data["data"] = list
 	data["total"] = total
-	data["url"] = c.Request.Host
+	data["url"] = "http://" + c.Request.Host + "/static"
 	a.success(c, "success", data)
 	return
 }
-
 
 /**
  * IndexArticleClick
@@ -95,7 +93,6 @@ func (a ArticleController) IndexArticleClick(c *gin.Context) {
 	return
 }
 
-
 /**
  * IndexArticleDetail
  * @Description: 通过id获取文章详情
@@ -123,7 +120,6 @@ func (a ArticleController) IndexArticleDetail(c *gin.Context) {
 	return
 }
 
-
 /**
  * AdminArticleList
  * @Description: 管理后台——文章列表
@@ -142,7 +138,7 @@ func (a ArticleController) AdminArticleList(c *gin.Context) {
 	data := make(map[string]interface{})
 	data["data"] = list
 	data["total"] = total
-	data["url"] = c.Request.Host
+	data["url"] = "http://" + c.Request.Host + "/static"
 	a.success(c, "success", data)
 	return
 }
