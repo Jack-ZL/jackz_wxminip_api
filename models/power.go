@@ -22,7 +22,6 @@ func (*Power) TableName() string {
 	return "blog_power"
 }
 
-
 /**
  * PowerTree
  * @Description: 后台的左侧菜单tree
@@ -63,4 +62,8 @@ func PowerTree() []map[string]interface{} {
 	}
 
 	return data
+}
+
+func AdminPowerList(limit, offset int, keyword string) {
+
 }

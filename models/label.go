@@ -2,6 +2,7 @@ package models
 
 import (
 	"blog_api/db"
+	"errors"
 )
 
 type Label struct {
@@ -41,6 +42,7 @@ func AdminLabelList(limit, offset int, field, keyword string) ([]Label, int64) {
 	var a []Label
 	var c int64
 	l := db.Mysql.Model(&Label{})
+	l.Where("is_del = 0")
 	if keyword != "" {
 		ids, err := db.SearchKeyword(keyword, ES_LABEL_INDEX)
 		if err != nil {
@@ -51,4 +53,38 @@ func AdminLabelList(limit, offset int, field, keyword string) ([]Label, int64) {
 	l.Count(&c)
 	l.Select(field).Order("add_time desc").Limit(limit).Offset(offset).Scan(&a)
 	return a, c
+}
+
+func AdminLabelUpdateField(where string, data interface{}) error {
+	upd_res := db.Mysql.Model(&Label{}).Where(where).Updates(data)
+	if upd_res.Error != nil {
+		return upd_res.Error
+	}
+	if upd_res.RowsAffected > 0 {
+		return nil
+	}
+	return errors.New("更新失败")
+}
+
+func AdminLabelCreateOrUpdate(id int, where string, data interface{}) error {
+	l := db.Mysql.Model(&Label{})
+	if id > 0 {
+		upd := l.Where(where).Updates(data)
+		if upd.Error != nil {
+			return upd.Error
+		}
+		if upd.RowsAffected > 0 {
+			return nil
+		}
+		return errors.New("标签更新失败")
+	} else {
+		add := l.Create(data)
+		if add.Error != nil {
+			return add.Error
+		}
+		if add.RowsAffected > 0 {
+			return nil
+		}
+		return errors.New("标签添加失败")
+	}
 }

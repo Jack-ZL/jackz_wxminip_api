@@ -3,12 +3,13 @@ package controllers
 import (
 	"blog_api/models"
 	"github.com/gin-gonic/gin"
+	"strconv"
+	"strings"
 )
 
 type PowerController struct {
 	BaseController
 }
-
 
 /**
  * PowerList
@@ -17,8 +18,17 @@ type PowerController struct {
  * @receiver u
  * @param c
  */
-func (u PowerController) PowerList(c *gin.Context) {
+func (p PowerController) PowerList(c *gin.Context) {
 	ptree := models.PowerTree()
-	u.success(c, "success", ptree)
+	p.success(c, "success", ptree)
 	return
+}
+
+func (p PowerController) AdminPowerList(c *gin.Context) {
+	keyword := strings.TrimSpace(c.DefaultQuery("keyword", ""))
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
+	offset := (page - 1) * limit
+
+	models.AdminPowerList(limit, offset, keyword)
 }

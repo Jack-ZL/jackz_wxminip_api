@@ -23,6 +23,8 @@ func ApiInit(r *gin.Engine) {
 		aApi.GET("/logout", controllers.AdminController{}.AdminLogout)            // 后台退出登录
 		aApi.GET("/article", controllers.ArticleController{}.AdminArticleList)    // 管理后台——文章列表
 		aApi.GET("/label", controllers.LabelController{}.AdminLabelList)          // 管理后台——标签列表
+		aApi.GET("/label/switch", controllers.LabelController{}.AdminLabelSwitch) // 管理后台——修改字段值
+		aApi.GET("/label/save", controllers.LabelController{}.AdminLabelSave)     // 管理后台——添加/编辑
 		aApi.GET("/category", controllers.CategoryController{}.AdminCategoryList) // 管理后台——分类栏目列表
 		aApi.GET("/set", controllers.SetController{}.AdminSetList)                // 管理后台——系统设置列表
 		aApi.GET("/pwd_edit", controllers.AdminController{}.AdminLoginPwdEdit)    // 管理后台——用户密码重置
