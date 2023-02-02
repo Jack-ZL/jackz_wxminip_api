@@ -2,6 +2,7 @@ package models
 
 import (
 	"blog_api/db"
+	"fmt"
 )
 
 const TOKEN_VALID_TIME = 86400
@@ -39,4 +40,19 @@ func AdminUserInfo(where string) (Admin, int64) {
 func AdminUserUpdate(data interface{}, where string) int64 {
 	upd := db.Mysql.Model(&Admin{}).Where(where).Updates(data)
 	return upd.RowsAffected
+}
+
+// TODO：链式操作测试
+func AdminUserList(where string, limit int, offset int) (interface{}, int64) {
+	var a []Admin
+	total := int64(0)
+	err := error(nil)
+	sel := db.Mysql.Model(&Admin{}).Where(where).Count(&total)
+	if limit == -1 && offset == -1 {
+		err = sel.Find(&a).Error
+	} else {
+		err = sel.Offset(offset).Limit(limit).Find(&a).Error
+	}
+	fmt.Println(err)
+	return a, total
 }

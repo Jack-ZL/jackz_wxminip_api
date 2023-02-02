@@ -25,7 +25,9 @@ type AdminController struct {
 func (u AdminController) AdminUserLogin(c *gin.Context) {
 	username := strings.TrimSpace(c.Query("username"))
 	password := strings.TrimSpace(c.Query("password"))
-
+	list, i := models.AdminUserList("", 1, 1)
+	fmt.Println("====list", list)
+	fmt.Println("====list===i", i)
 	valid := validation.Validation{}
 	valid.Required(username, "用户名不能为空")
 	valid.Required(password, "密码不能为空")
@@ -39,6 +41,7 @@ func (u AdminController) AdminUserLogin(c *gin.Context) {
 
 	where := fmt.Sprintf("username = '%s'", username)
 	auinfo, row := models.AdminUserInfo(where)
+
 	if row == 0 {
 		u.error(c, "该用户不存在", "")
 		return
