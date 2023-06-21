@@ -22,12 +22,9 @@ type AdminController struct {
  * @Description: 后台登录接口
  * @param c
  */
-func (u AdminController) AdminUserLogin(c *gin.Context) {
+func (u *AdminController) AdminUserLogin(c *gin.Context) {
 	username := strings.TrimSpace(c.Query("username"))
 	password := strings.TrimSpace(c.Query("password"))
-	list, i := models.AdminUserList("", 1, 1)
-	fmt.Println("====list", list)
-	fmt.Println("====list===i", i)
 	valid := validation.Validation{}
 	valid.Required(username, "用户名不能为空")
 	valid.Required(password, "密码不能为空")
@@ -40,9 +37,9 @@ func (u AdminController) AdminUserLogin(c *gin.Context) {
 	}
 
 	where := fmt.Sprintf("username = '%s'", username)
-	auinfo, row := models.AdminUserInfo(where)
+	auinfo, err := models.AdminUserInfo(where)
 
-	if row == 0 {
+	if err != nil {
 		u.error(c, "该用户不存在", "")
 		return
 	}
@@ -70,7 +67,7 @@ func (u AdminController) AdminUserLogin(c *gin.Context) {
  * @receiver u
  * @param c
  */
-func (u AdminController) AdminDataPanel(c *gin.Context) {
+func (u *AdminController) AdminDataPanel(c *gin.Context) {
 	data_panel := map[string]interface{}{
 		"art_count":     models.ArtCount(),
 		"date":          time.Now().Format("2006-01-02"),
@@ -94,7 +91,7 @@ func (u AdminController) AdminDataPanel(c *gin.Context) {
  * @receiver u
  * @param c
  */
-func (u AdminController) AdminLogout(c *gin.Context) {
+func (u *AdminController) AdminLogout(c *gin.Context) {
 	auid, _ := c.Get("auid")
 	token := utils.Md5Encrypt(fmt.Sprintf("%v", auid))
 	res, err := db.RedisDel(token)
@@ -112,7 +109,7 @@ func (u AdminController) AdminLogout(c *gin.Context) {
  * @receiver u
  * @param c
  */
-func (u AdminController) AdminLoginPwdEdit(c *gin.Context) {
+func (u *AdminController) AdminLoginPwdEdit(c *gin.Context) {
 	new_password := strings.TrimSpace(c.Query("new_password"))
 	confirm_password := strings.TrimSpace(c.Query("confirm_password"))
 	login_user := strings.TrimSpace(c.Query("login_user"))
@@ -136,8 +133,8 @@ func (u AdminController) AdminLoginPwdEdit(c *gin.Context) {
 	}
 
 	where := fmt.Sprintf("username = '%s'", login_user)
-	auinfo, row := models.AdminUserInfo(where)
-	if row == 0 {
+	auinfo, err := models.AdminUserInfo(where)
+	if err != nil {
 		u.error(c, "该登录用户不存在", "")
 		return
 	}
@@ -164,7 +161,7 @@ func (u AdminController) AdminLoginPwdEdit(c *gin.Context) {
 		upd_where = fmt.Sprintf("username = '%v'", login_user)
 	}
 	res := models.AdminUserUpdate(data, upd_where)
-	if res > 0 {
+	if res == nil {
 		u.success(c, "密码重置成功", "")
 		return
 	}
