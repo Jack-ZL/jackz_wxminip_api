@@ -112,7 +112,7 @@ func (a ArticleController) IndexArticleDetail(c *gin.Context) {
 	}
 
 	ad, ct := models.ArticleDetailById(art_id)
-	if ct == 0 {
+	if ct != nil {
 		a.error(c, "文章不存在", "")
 		return
 	}

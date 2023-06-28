@@ -135,19 +135,19 @@ func ArticleListByCat(limit, offset, cat_id, lid int, keyword string, action_typ
  * @return map[string]interface{}
  * @return int64
  */
-func ArticleDetailById(id string) (map[string]interface{}, int64) {
+func ArticleDetailById(id string) (map[string]interface{}, error) {
 	var c int64
 	var ad map[string]interface{}
 
-	db.Mysql.Model(&Article{}).Where("id", id).Count(&c)
+	err := db.Mysql.Model(&Article{}).Where("id", id).Count(&c).Error
 	if c == 0 {
-		return ad, c
+		return ad, err
 	}
-	sel := db.Mysql.Table("blog_article as a")
-	sel.Joins("left join blog_category as c on a.cat_id=c.id")
-	sel.Joins("left join blog_label as l on a.label_id=l.id")
-	sel.Where("a.is_del = ? and a.is_show =? and a.id = ?", 0, 1, id)
-	sel.Select("a.*, c.cat_name, l.label_name")
-	sel.Scan(&ad)
-	return ad, c
+	sel := db.Mysql.Table("blog_article as a").
+		Joins("left join blog_category as c on a.cat_id=c.id").
+		Joins("left join blog_label as l on a.label_id=l.id").
+		Where("a.is_del = ? and a.is_show =? and a.id = ?", 0, 1, id).
+		Select("a.*, c.cat_name, l.label_name").
+		Scan(&ad).Error
+	return ad, sel
 }
