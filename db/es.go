@@ -3,6 +3,7 @@ package db
 import (
 	"blog_api/conf"
 	"context"
+	"errors"
 	"fmt"
 	"github.com/olivere/elastic/v7"
 	"log"
@@ -23,7 +24,7 @@ type ArticleDoc struct {
  * @Author: Jazk-Z
  */
 func init() {
-	errorlog := log.New(os.Stdout, "APP", log.LstdFlags)
+	errorlog := log.New(os.Stdout, "api", log.LstdFlags)
 	var err error
 	client, err = elastic.NewClient(elastic.SetErrorLog(errorlog), elastic.SetURL(conf.ES_HOST))
 	if err != nil {
@@ -44,20 +45,14 @@ func init() {
 
 /**
  * create
- * @Description: 创建
+ * @Description: 新增或覆盖数据
  * @Author: Jazk-Z
  */
-func CreateIndex(id string, doc string, index string) (string, error) {
-	// 使用结构体
-	art := ArticleDoc{
-		id,
-		doc,
-	}
-	put, err := client.Index().Index(index).Id(id).BodyJson(art).Do(context.Background())
+func CreateIndex(data interface{}, id, index string) (string, error) {
+	put, err := client.Index().Index(index).Id(id).BodyJson(data).Do(context.Background())
 	if err != nil {
-		panic(err)
+		return "", err
 	}
-	fmt.Printf("Indexed tweet %s to index s%s, type %s\n", put.Id, put.Index, put.Type)
 	return put.Result, err
 }
 
@@ -66,13 +61,12 @@ func CreateIndex(id string, doc string, index string) (string, error) {
  * @Description: 删除
  * @Author: Jazk-Z
  */
-func DeleteIndex() {
-	res, err := client.Delete().Index("megacorp").Id("1").Do(context.Background())
+func DeleteIndex(index, id string) (string, error) {
+	res, err := client.Delete().Index(index).Id(id).Do(context.Background())
 	if err != nil {
-		println(err.Error())
-		return
+		return "", err
 	}
-	fmt.Printf("delete result %s\n", res.Result)
+	return res.Result, nil
 }
 
 /**
@@ -80,32 +74,26 @@ func DeleteIndex() {
  * @Description: 修改
  * @Author: Jazk-Z
  */
-func UpdateIndex() {
-	res, err := client.Update().
-		Index("megacorp").
-		Id("2").
-		Doc(map[string]interface{}{"age": 88}).
-		Do(context.Background())
+func UpdateIndex(index, id string, data map[string]interface{}) (string, error) {
+	res, err := client.Update().Index(index).Id(id).Doc(data).Do(context.Background())
 	if err != nil {
-		println(err.Error())
+		return "", err
 	}
-	fmt.Printf("update age %s\n", res.Result)
+	return res.Result, nil
 }
 
 /**
  * gets
- * @Description: 查找
+ * @Description: 查找-通过id查找
  * @Author: Jazk-Z
  */
 func FindIndex(id string, index string) bool {
-	// 通过id查找
 	res, err := client.Get().Index(index).Id(id).Do(context.Background())
 	if err != nil {
-		panic(err)
+		fmt.Println(err)
+		return false
 	}
 	if res.Found {
-		fmt.Printf("Got document %s in version %d from index %s, type %s\n",
-			res.Id, res.Version, res.Index, res.Type)
 		return res.Found
 	}
 	return false
@@ -113,42 +101,16 @@ func FindIndex(id string, index string) bool {
 
 /**
  * query
- * @Description: 搜索
+ * @Description: 搜索-短语搜索
  * @Author: Jazk-Z
  */
-func SearchKeyword(keyword string, index string) ([]interface{}, error) {
-	var res *elastic.SearchResult
-	var err error
-	// 取所有
-	// res, err = client.Search(index).Do(context.Background())
-	// PrintArtDoc(res, err)
-
-	// // 字段相等
-	// q := elastic.NewQueryStringQuery("last_name:Smith")
-	// res, err = client.Search("megacorp").Query(q).Do(context.Background())
-	// if err != nil {
-	// 	println(err.Error())
-	// }
-	// PrintArtDoc(res, err)
-	//
-	// // 条件查询
-	// // 年龄大于30岁的
-	// boolQ := elastic.NewBoolQuery()
-	// boolQ.Must(elastic.NewMatchQuery("last_name", "smith"))
-	// boolQ.Filter(elastic.NewRangeQuery("age").Gt(30))
-	// res, err = client.Search("megacorp").Query(q).Do(context.Background())
-	// PrintArtDoc(res, err)
-
-	// 短语搜索 搜索about字段中有 rock climbing
+func SearchKeyword(keyword, index string) ([]interface{}, error) {
 	matchPhraseQuery := elastic.NewMatchPhraseQuery("doc", keyword)
-	res, err = client.Search(index).Query(matchPhraseQuery).Do(context.Background())
-	list := PrintArtDoc(res, err)
-	return list, err
-
-	// // 分析 interests
-	// aggs := elastic.NewTermsAggregation().Field("interests")
-	// res, err = client.Search("megacorp").Aggregation("all_interests", aggs).Do(context.Background())
-	// PrintArtDoc(res, err)
+	res, err := client.Search(index).Query(matchPhraseQuery).Do(context.Background())
+	if err != nil {
+		return nil, err
+	}
+	return PrintArtDoc(res), err
 }
 
 /**
@@ -158,13 +120,15 @@ func SearchKeyword(keyword string, index string) ([]interface{}, error) {
  * @param size
  * @param page
  */
-func List(size, page int) {
+func List(size, page int, index string) ([]interface{}, error) {
 	if size < 0 || page < 1 {
-		fmt.Printf("param error")
-		return
+		return nil, errors.New("param error")
 	}
-	res, err := client.Search("megacorp").Size(size).From((page - 1) * size).Do(context.Background())
-	PrintArtDoc(res, err)
+	res, err := client.Search(index).Size(size).From((page - 1) * size).Do(context.Background())
+	if err != nil {
+		return nil, err
+	}
+	return PrintArtDoc(res), nil
 }
 
 /**
@@ -174,13 +138,8 @@ func List(size, page int) {
  * @param res
  * @param err
  */
-func PrintArtDoc(res *elastic.SearchResult, err error) []interface{} {
+func PrintArtDoc(res *elastic.SearchResult) []interface{} {
 	var search_res []interface{}
-
-	if err != nil {
-		print(err.Error())
-		return search_res
-	}
 	var doc ArticleDoc
 	for _, item := range res.Each(reflect.TypeOf(doc)) { // 从搜索结果中取数据的方法
 		t := item.(ArticleDoc)
