@@ -19,8 +19,12 @@ type CategoryController struct {
  * @param c
  */
 func (cc CategoryController) IndexCatTree(c *gin.Context) {
-	cat_info := models.CategoryTree()
-	cc.success(c, "success", cat_info)
+	cat_info, total, _ := models.TestGetUsers(10, 0)
+	res := map[string]interface{}{
+		"list":  cat_info,
+		"total": total,
+	}
+	cc.success(c, "success", res)
 	return
 }
 

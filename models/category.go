@@ -131,3 +131,26 @@ func AdminCategoryList(limit, offset int, field, keyword string) ([]Category, in
 	l.Select(field).Order("add_time desc").Limit(limit).Offset(offset).Scan(&a)
 	return a, c
 }
+
+type User struct {
+	Id       int    `json:"id"`
+	UserName string `json:"user_name"`
+	Age      int    `json:"age"`
+	Password string `json:"password"`
+}
+
+type TmpUser struct {
+	Id       int    `json:"id"`
+	UserName string `json:"user_name"`
+}
+
+func TestGetUsers(limit, offset int) ([]*User, int64, error) {
+	var res []*User
+	var total int64
+	err := db.Mysql.Table("users").Count(&total).Select([]string{"*"}).Limit(limit).Offset(offset).Find(&res).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return res, total, nil
+}
