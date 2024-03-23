@@ -15,9 +15,9 @@ import (
  */
 func AdminMiddleware(c *gin.Context) {
 	token := c.GetHeader("Authorization")
-	auid, _ := db.RedisGetInt(token)
+	auid, _ := db.RedisGet(token)
 	fmt.Println("====auid====", auid)
-	if auid == 0 {
+	if auid == "" {
 		c.Set("auid", auid)
 		c.AbortWithStatusJSON(http.StatusOK, gin.H{
 			"code":    50014,
