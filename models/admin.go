@@ -4,8 +4,6 @@ import (
 	"blog_api/db"
 )
 
-const TOKEN_VALID_TIME = 86400
-
 type Admin struct {
 	Id         int    `gorm:"column(id)" json:"id"`
 	Name       string `gorm:"column(name)" json:"name"`

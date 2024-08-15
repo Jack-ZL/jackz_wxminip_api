@@ -2,6 +2,7 @@ package models
 
 import (
 	"blog_api/db"
+	"blog_api/utils"
 	"errors"
 )
 
@@ -44,7 +45,7 @@ func AdminLabelList(limit, offset int, field, keyword string) ([]Label, int64) {
 	l := db.Mysql.Model(&Label{})
 	l.Where("is_del = 0")
 	if keyword != "" {
-		ids, err := db.SearchKeyword(keyword, ES_LABEL_INDEX)
+		ids, err := db.SearchKeyword(keyword, utils.ES_LABEL_INDEX)
 		if err != nil {
 			return a, 0
 		}

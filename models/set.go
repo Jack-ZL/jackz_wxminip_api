@@ -1,6 +1,9 @@
 package models
 
-import "blog_api/db"
+import (
+	"blog_api/db"
+	"blog_api/utils"
+)
 
 type Set struct {
 	Id         int    `gorm:"column(id)" json:"id"`
@@ -21,7 +24,7 @@ func AdminSetList(limit, offset int, field, keyword string) ([]Set, int64) {
 	var c int64
 	l := db.Mysql.Model(&Set{})
 	if keyword != "" {
-		ids, err := db.SearchKeyword(keyword, ES_SET_INDEX)
+		ids, err := db.SearchKeyword(keyword, utils.ES_SET_INDEX)
 		if err != nil {
 			return s, 0
 		}

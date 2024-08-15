@@ -2,6 +2,7 @@ package models
 
 import (
 	"blog_api/db"
+	"blog_api/utils"
 	"strconv"
 )
 
@@ -25,14 +26,6 @@ func (*Article) TableName() string {
 	return "blog_article"
 }
 
-const (
-	ARTILCE_TOP       = "artilce_top"
-	ES_ARTILCE_INDEX  = "articles_index"
-	ES_LABEL_INDEX    = "label_index"
-	ES_CATEGORY_INDEX = "category_index"
-	ES_SET_INDEX      = "set_index"
-)
-
 type HotArt struct {
 	Id          uint64 `gorm:"column(id)" json:"id"`
 	Title       string `gorm:"column(title)" json:"title"`
@@ -49,7 +42,7 @@ type HotArt struct {
  */
 func HotArticleList(limit string) []HotArt {
 	li, _ := strconv.Atoi(limit)
-	hot_art_exixt, _ := db.RedisExists(ARTILCE_TOP)
+	hot_art_exixt, _ := db.RedisExists(utils.ARTILCE_TOP)
 	sel := db.Mysql.Model(&Article{})
 	var hotart []HotArt
 	if hot_art_exixt == 0 {
@@ -62,10 +55,10 @@ func HotArticleList(limit string) []HotArt {
 		for _, v := range hotart {
 			member.Score = float64(v.ViewNumbers)
 			member.Member = v.Id
-			db.RedisZAdd(ARTILCE_TOP, member)
+			db.RedisZAdd(utils.ARTILCE_TOP, member)
 		}
 	} else {
-		hot_art_ids, _ := db.RedisZRevRange(ARTILCE_TOP, 0, -1)
+		hot_art_ids, _ := db.RedisZRevRange(utils.ARTILCE_TOP, 0, -1)
 		sel.Where("is_show = ? and is_del = ?", 1, 0)
 		sel.Where("id in (?)", hot_art_ids)
 		sel.Order("view_numbers desc").Limit(li).Scan(&hotart)
@@ -95,7 +88,7 @@ func ArticleListByCat(limit, offset, cat_id, lid int, keyword string, action_typ
 	sel := db.Mysql.Table("blog_article as a")
 
 	if keyword != "" {
-		ids, err := db.SearchKeyword(keyword, ES_ARTILCE_INDEX)
+		ids, err := db.SearchKeyword(keyword, utils.ES_ARTILCE_INDEX)
 		if err != nil {
 			return list, 0
 		}

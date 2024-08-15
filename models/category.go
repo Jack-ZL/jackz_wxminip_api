@@ -2,6 +2,7 @@ package models
 
 import (
 	"blog_api/db"
+	"blog_api/utils"
 )
 
 type Category struct {
@@ -121,7 +122,7 @@ func AdminCategoryList(limit, offset int, field, keyword string) ([]Category, in
 	var c int64
 	l := db.Mysql.Model(&Category{})
 	if keyword != "" {
-		ids, err := db.SearchKeyword(keyword, ES_CATEGORY_INDEX)
+		ids, err := db.SearchKeyword(keyword, utils.ES_CATEGORY_INDEX)
 		if err != nil {
 			return a, 0
 		}

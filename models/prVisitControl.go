@@ -1,6 +1,9 @@
 package models
 
-import "blog_api/db"
+import (
+	"blog_api/db"
+	"blog_api/utils"
+)
 
 type PrVisitControl struct {
 	Id          int    `gorm:"column(id)" json:"id"`
@@ -14,13 +17,12 @@ func (*PrVisitControl) TableName() string {
 	return "blog_pr_visit_control"
 }
 
-
 func AdminPrVisit(limit, offset int, field, keyword string) ([]PrVisitControl, int64) {
 	var a []PrVisitControl
 	var c int64
 	l := db.Mysql.Model(&PrVisitControl{})
 	if keyword != "" {
-		ids, err := db.SearchKeyword(keyword, ES_LABEL_INDEX)
+		ids, err := db.SearchKeyword(keyword, utils.ES_LABEL_INDEX)
 		if err != nil {
 			return a, 0
 		}

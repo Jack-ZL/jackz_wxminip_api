@@ -48,7 +48,7 @@ func (u *AdminController) AdminUserLogin(c *gin.Context) {
 	passwordEncrypt := utils.Md5Encrypt(pwdtmp)
 	if passwordEncrypt == auinfo.Password {
 		token := utils.Md5Encrypt(strconv.Itoa(auinfo.Id))
-		db.RedisSet(token, auinfo.Id, models.TOKEN_VALID_TIME)
+		db.RedisSet(token, auinfo.Id, utils.TOKEN_VALID_TIME)
 		u.success(c, "登录成功", gin.H{
 			"au":    auinfo.Username,
 			"token": token,

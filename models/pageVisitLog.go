@@ -46,7 +46,7 @@ func AddPageVisitLog(log PageVisitLog, art_id string, view_type int) bool {
 	go RecodeViewLog(log, art_id, view_type)
 	// 更新文章浏览次数
 	db.Mysql.Model(&Article{}).Where("id", art_id).Update("view_numbers", gorm.Expr("view_numbers +1"))
-	db.RedisZIncrBy(ARTILCE_TOP, 1, art_id)
+	db.RedisZIncrBy(utils.ARTILCE_TOP, 1, art_id)
 
 	return true
 }
@@ -68,11 +68,11 @@ func RecodeViewLog(log PageVisitLog, art_id string, view_type int) {
 	var art ArtDoc
 	db.Mysql.Model(&Article{}).Where("id", art_id).Find(&art)
 	art_doc, _ := json.Marshal(art)
-	is_has := db.FindIndex(art_id, ES_ARTILCE_INDEX)
-	fmt.Println("es—index是否存在",is_has)
+	is_has := db.FindIndex(art_id, utils.ES_ARTILCE_INDEX)
+	fmt.Println("es—index是否存在", is_has)
 	// if !is_has {
-		res, err := db.CreateIndex(art_id, string(art_doc), ES_ARTILCE_INDEX)
-		fmt.Println("es创建索引：", res, err)
+	res, err := db.CreateIndex(art_id, string(art_doc), utils.ES_ARTILCE_INDEX)
+	fmt.Println("es创建索引：", res, err)
 	// }
 
 	// 记录访问日志
@@ -103,13 +103,12 @@ func RecodeViewLog(log PageVisitLog, art_id string, view_type int) {
 	}
 }
 
-
 func AdminPvl(limit, offset int, field, keyword string) ([]PageVisitLog, int64) {
 	var a []PageVisitLog
 	var c int64
 	l := db.Mysql.Model(&PageVisitLog{})
 	if keyword != "" {
-		ids, err := db.SearchKeyword(keyword, ES_LABEL_INDEX)
+		ids, err := db.SearchKeyword(keyword, utils.ES_LABEL_INDEX)
 		if err != nil {
 			return a, 0
 		}
