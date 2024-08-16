@@ -22,7 +22,7 @@ type AdminController struct {
  * @Description: 后台登录接口
  * @param c
  */
-func (u *AdminController) AdminUserLogin(c *gin.Context) {
+func (u AdminController) AdminUserLogin(c *gin.Context) {
 	username := strings.TrimSpace(c.Query("username"))
 	password := strings.TrimSpace(c.Query("password"))
 	valid := validation.Validation{}
@@ -47,7 +47,7 @@ func (u *AdminController) AdminUserLogin(c *gin.Context) {
 	pwdtmp := utils.DoubleStrMerge(password, auinfo.Salt)
 	passwordEncrypt := utils.Md5Encrypt(pwdtmp)
 	if passwordEncrypt == auinfo.Password {
-		token := utils.Md5Encrypt(strconv.Itoa(auinfo.Id))
+		token := utils.Md5Encrypt(strconv.FormatInt(auinfo.Id, 10))
 		db.RedisSet(token, auinfo.Id, utils.TOKEN_VALID_TIME)
 		u.success(c, "登录成功", gin.H{
 			"au":    auinfo.Username,
@@ -67,11 +67,11 @@ func (u *AdminController) AdminUserLogin(c *gin.Context) {
  * @receiver u
  * @param c
  */
-func (u *AdminController) AdminDataPanel(c *gin.Context) {
+func (u AdminController) AdminDataPanel(c *gin.Context) {
 	data_panel := map[string]interface{}{
 		"art_count":     models.ArtCount(),
 		"date":          time.Now().Format("2006-01-02"),
-		"go":            "go1.16.3",
+		"go":            "go1.20.14",
 		"sql":           "MySQL-5.7.34",
 		"server":        "Nginx-1.18.0",
 		"system":        "CentOS Linux release 7.7.1908 (Core)",
@@ -91,7 +91,7 @@ func (u *AdminController) AdminDataPanel(c *gin.Context) {
  * @receiver u
  * @param c
  */
-func (u *AdminController) AdminLogout(c *gin.Context) {
+func (u AdminController) AdminLogout(c *gin.Context) {
 	auid, _ := c.Get("auid")
 	token := utils.Md5Encrypt(fmt.Sprintf("%v", auid))
 	res, err := db.RedisDel(token)
@@ -109,7 +109,7 @@ func (u *AdminController) AdminLogout(c *gin.Context) {
  * @receiver u
  * @param c
  */
-func (u *AdminController) AdminLoginPwdEdit(c *gin.Context) {
+func (u AdminController) AdminLoginPwdEdit(c *gin.Context) {
 	new_password := strings.TrimSpace(c.Query("new_password"))
 	confirm_password := strings.TrimSpace(c.Query("confirm_password"))
 	login_user := strings.TrimSpace(c.Query("login_user"))

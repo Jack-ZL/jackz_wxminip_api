@@ -3,18 +3,13 @@ package models
 import (
 	"blog_api/db"
 	"blog_api/utils"
+	"time"
 )
 
 type PrVisitControl struct {
-	Id          int    `gorm:"column(id)" json:"id"`
-	RandStr     string `gorm:"column(rand_str)" json:"rand_str"`
-	CreateTime  uint64 `gorm:"column(create_time)" json:"create_time"`
-	ValidTime   uint64 `gorm:"column(valid_time)" json:"valid_time"`
-	InvalidTime uint64 `gorm:"column(invalid_time)" json:"invalid_time"`
-}
-
-func (*PrVisitControl) TableName() string {
-	return "blog_pr_visit_control"
+	db.BaseModel
+	RandStr   string    `sql:"type:varchar(20)" gorm:"column(rand_str)" json:"rand_str" comment:"随机串"`
+	ValidTime time.Time `sql:"type:timestamp;default:'0000-00-00 00:00:00'" gorm:"column(valid_time)" json:"valid_time" comment:"有效期（截至时间）"`
 }
 
 func AdminPrVisit(limit, offset int, field, keyword string) ([]PrVisitControl, int64) {
@@ -31,4 +26,12 @@ func AdminPrVisit(limit, offset int, field, keyword string) ([]PrVisitControl, i
 	l.Count(&c)
 	l.Select(field).Order("create_time desc").Limit(limit).Offset(offset).Scan(&a)
 	return a, c
+}
+
+func AddPrVisitControl(pr PrVisitControl) error {
+	err := db.Mysql.Model(PrVisitControl{}).Create(pr).Error
+	if err != nil {
+		return err
+	}
+	return nil
 }

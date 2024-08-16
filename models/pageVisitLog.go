@@ -10,20 +10,15 @@ import (
 )
 
 type PageVisitLog struct {
-	Id         uint64 `gorm:"column(id)" json:"id"`
-	Ip         string `gorm:"column(ip)" json:"ip"`
-	Ip2int     uint64 `gorm:"column(ip2int)" json:"ip2int"`
-	Location   string `gorm:"column(location)" json:"location"`
-	Client     string `gorm:"column(client)" json:"client"`
-	CreateTime int64  `gorm:"column(add_time)" json:"add_time"`
-	VisitTimes int    `gorm:"column(visit_times)" json:"visit_times"`
-	Page       string `gorm:"column(page)" json:"page"`
-	Log        string `gorm:"column(log)" json:"log"`
-	LatelyTime int64  `gorm:"column(lately_time)" json:"lately_time"`
-}
-
-func (*PageVisitLog) TableName() string {
-	return "blog_page_visit_log"
+	db.BaseModel
+	Ip         string    `sql:"type:varchar(100)" gorm:"column(ip)" json:"ip"`
+	Ip2int     uint64    `sql:"type:bigint(20)" gorm:"column(ip2int)" json:"ip2int"`
+	Location   string    `sql:"type:varchar(50)" gorm:"column(location)" json:"location"`
+	Client     string    `sql:"type:text" gorm:"column(client)" json:"client"`
+	VisitTimes int       `sql:"type:int(10);default:0" gorm:"column(visit_times)" json:"visit_times"`
+	Page       string    `sql:"type:varchar(100)" gorm:"column(page)" json:"page"`
+	Log        string    `sql:"type:text" gorm:"column(log)" json:"log"`
+	LatelyTime time.Time `sql:"type:timestamp;default:'0000-00-00 00:00:00'" gorm:"column(lately_time)" json:"lately_time"`
 }
 
 var CODE2ERROR = []string{

@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"blog_api/db"
 	"blog_api/models"
 	"blog_api/utils"
 	"fmt"
@@ -77,15 +78,17 @@ func (a ArticleController) IndexArticleClick(c *gin.Context) {
 	ip2int, _ := utils.Ip2Long(ip)
 
 	var pvl = models.PageVisitLog{
-		Ip:         ip,
-		Ip2int:     ip2int,
-		Location:   location,
-		Client:     c.Request.UserAgent(),
-		CreateTime: time.Now().Unix(),
+		Ip:       ip,
+		Ip2int:   ip2int,
+		Location: location,
+		Client:   c.Request.UserAgent(),
+		BaseModel: db.BaseModel{
+			CreatedAt: time.Now(),
+		},
 		VisitTimes: 1,
 		Page:       fmt.Sprintf("/Details?id=%v", art_id),
 		Log:        fmt.Sprintf("%vid为：%v", models.CODE2ERROR[1002], art_id),
-		LatelyTime: time.Now().Unix(),
+		LatelyTime: time.Now(),
 	}
 
 	res := models.AddPageVisitLog(pvl, art_id, 1)

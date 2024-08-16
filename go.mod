@@ -6,8 +6,6 @@ require (
 	github.com/gin-gonic/gin v1.9.1
 	github.com/go-ini/ini v1.67.0
 	github.com/go-redis/redis v6.15.9+incompatible
-	github.com/go-sql-driver/mysql v1.7.1
-	github.com/jinzhu/gorm v1.9.16
 	github.com/keemi-zhou/validation v0.0.0-20200220091322-e44d58c0fbb0
 	github.com/olivere/elastic/v7 v7.0.32
 	gopkg.in/gomail.v2 v2.0.0-20160411212932-81ebce5c23df

@@ -6,17 +6,11 @@ import (
 )
 
 type Set struct {
-	Id         int    `gorm:"column(id)" json:"id"`
-	Key        string `gorm:"column(key)" json:"key"`
-	Value      string `gorm:"column(value)" json:"value"`
-	Status     int    `gorm:"column(status)" json:"status"`
-	Remark     string `gorm:"column(remark)" json:"remark"`
-	CreateTime uint64 `gorm:"column(create_time)" json:"create_time"`
-	UpdateTime uint64 `gorm:"column(update_time)" json:"update_time"`
-}
-
-func (*Set) TableName() string {
-	return "blog_set"
+	db.BaseModel
+	Key    string `sql:"type:varchar(50)" gorm:"column(key)" json:"key"`
+	Value  string `sql:"type:text" gorm:"column(value)" json:"value"`
+	Status int    `sql:"tinyint(1)" gorm:"column(status)" json:"status" comment:"设置项是否有效：0-无效，1-有效"`
+	Remark string `sql:"varchar(100)" gorm:"column(remark)" json:"remark"`
 }
 
 func AdminSetList(limit, offset int, field, keyword string) ([]Set, int64) {
@@ -33,4 +27,13 @@ func AdminSetList(limit, offset int, field, keyword string) ([]Set, int64) {
 	l.Count(&c)
 	l.Select(field).Order("create_time desc").Limit(limit).Offset(offset).Scan(&s)
 	return s, c
+}
+
+func (s *Set) Get(key string) (*Set, error) {
+	data := new(Set)
+	err := db.Mysql.Model(&Set{}).Where("key", key).Find(&data).Error
+	if err != nil {
+		return nil, err
+	}
+	return data, nil
 }

@@ -5,19 +5,13 @@ import (
 )
 
 type Admin struct {
-	Id         int    `gorm:"column(id)" json:"id"`
-	Name       string `gorm:"column(name)" json:"name"`
-	Username   string `gorm:"column(username)" json:"username"`
-	Password   string `gorm:"column(password)" json:"password"`
-	Salt       string `gorm:"column(salt)" json:"salt"`
-	RoleId     int    `gorm:"column(role_id)" json:"role_id"`
-	Email      string `gorm:"column(email)" json:"email"`
-	AddTime    uint64 `gorm:"column(add_time)" json:"add_time"`
-	UpdateTime uint64 `gorm:"column(update_time)" json:"update_time"`
-}
-
-func (*Admin) TableName() string {
-	return "blog_admin"
+	db.BaseModel
+	Name     string `sql:"type:varchar(50)" gorm:"column(name)" json:"name" comment:"管理员姓名"`
+	Username string `sql:"type:varchar(50)" gorm:"column(username)" json:"username" comment:"登录用户名"`
+	Password string `sql:"type:varchar(128)" gorm:"column(password)" json:"password" comment:"密码"`
+	Salt     string `sql:"type:varchar(10)" gorm:"column(salt)" json:"salt" comment:"加盐"`
+	RoleId   int    `sql:"type:int(10);default:0" gorm:"column(role_id)" json:"role_id" comment:"角色id"`
+	Email    string `sql:"type:varchar(50);default:''" gorm:"column(email)" json:"email" comment:"邮箱"`
 }
 
 /**

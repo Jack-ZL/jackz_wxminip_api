@@ -1,12 +1,8 @@
 package models
 
-type Role struct {
-	Id         int    `gorm:"column(id)" json:"id"`
-	RoleName   string `gorm:"column(role_name)" json:"role_name"`
-	CreateTime uint64 `gorm:"column(create_time)" json:"create_time"`
-	UpdateTime uint64 `gorm:"column(update_time)" json:"update_time"`
-}
+import "blog_api/db"
 
-func (*Role) TableName() string {
-	return "blog_role"
+type Role struct {
+	db.BaseModel
+	RoleName string `sql:"type:varchar(20)" gorm:"column(role_name)" json:"role_name"`
 }

@@ -6,20 +6,14 @@ import (
 )
 
 type Category struct {
-	Id         int    `gorm:"column(id)" json:"id"`
-	ParentId   int    `gorm:"column(parent_id)" json:"parent_id"`
-	Icon       string `gorm:"column(icon)" json:"icon"`
-	CatName    string `gorm:"column(cat_name)" json:"cat_name"`
-	Content    string `gorm:"column(content)" json:"content"`
-	Order      int    `gorm:"column(order)" json:"order"`
-	IsShow     int    `gorm:"column(is_show)" json:"is_show"`
-	IsDel      int    `gorm:"column(is_del)" json:"is_del"`
-	AddTime    uint64 `gorm:"column(add_time)" json:"add_time"`
-	UpdateTime uint64 `gorm:"column(update_time)" json:"update_time"`
-}
-
-func (*Category) TableName() string {
-	return "blog_category"
+	db.BaseModel
+	ParentId int64  `sql:"type:int(10);default:0" gorm:"column(parent_id)" json:"parent_id" comment:"父级分类id"`
+	Icon     string `sql:"type:varchar(50);default:''" gorm:"column(icon)" json:"icon" comment:"分类图标icon"`
+	CatName  string `sql:"type:varchar(64);default:''" gorm:"column(cat_name)" json:"cat_name" comment:"分类名称"`
+	Content  string `sql:"type:varchar(100);default:''" gorm:"column(content)" json:"content" comment:"分类简介"`
+	Order    int    `sql:"type:tinyint(2);default:0" gorm:"column(order)" json:"order" comment:"排序：越小越靠前"`
+	IsShow   int    `sql:"type:tinyint(1);default:0" gorm:"column(is_show)" json:"is_show" comment:"是否显示：0-不显示，1-显示"`
+	IsDel    int    `sql:"type:tinyint(1);default:0" gorm:"column(is_del)" json:"is_del" comment:"是否删除：0-不删除，1-删除"`
 }
 
 /**
@@ -61,7 +55,7 @@ func CategoryTree() []map[string]interface{} {
 }
 
 type CatB struct {
-	Id   int    `gorm:"column(id)" json:"id"`
+	Id   int64  `gorm:"column(id)" json:"id"`
 	Name string `gorm:"column(name)" json:"name"`
 }
 

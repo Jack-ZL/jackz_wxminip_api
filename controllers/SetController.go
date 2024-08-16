@@ -24,3 +24,18 @@ func (s SetController) AdminSetList(c *gin.Context) {
 	s.success(c, "success", data)
 	return
 }
+
+func (s SetController) Get(c *gin.Context) {
+	key := strings.TrimSpace(c.DefaultQuery("key", ""))
+	if key == "" {
+		s.error(c, "query empty", "参数为空")
+		return
+	}
+	st := &models.Set{}
+	data, err := st.Get(key)
+	if err != nil {
+		s.error(c, "error", err.Error())
+	}
+	s.success(c, "success", data)
+	return
+}

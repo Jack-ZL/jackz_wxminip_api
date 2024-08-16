@@ -13,7 +13,10 @@ import (
  * @param r
  */
 func ApiInit(r *gin.Engine) {
-	r.Any("/login", controllers.AdminController{}.AdminUserLogin) // 后台登录接口
+	r.Any("/login", controllers.AdminController{}.AdminUserLogin)    // 后台登录接口
+	r.Any("/set/getbykey", controllers.SetController{}.Get)          // 获取设置
+	r.POST("/pr/pvccheck", controllers.PrVisitController{}.PvcCheck) // 校验简历页面链接的有效性
+	r.POST("/pr/randstr", controllers.PrVisitController{}.Make)      // 校验简历页面链接的有效性
 
 	// 后台接口路由组
 	aApi := r.Group("/admin", middleware.AdminMiddleware)

@@ -7,17 +7,11 @@ import (
 )
 
 type Label struct {
-	Id         int    `gorm:"column(id)" json:"id"`
-	LabelName  string `gorm:"column(label_name)" json:"label_name"`
-	Order      int    `gorm:"column(order)" json:"order"`
-	IsShow     int    `gorm:"column(is_show)" json:"is_show"`
-	IsDel      int    `gorm:"column(is_del)" json:"is_del"`
-	AddTime    uint64 `gorm:"column(add_time)" json:"add_time"`
-	UpdateTime uint64 `gorm:"column(update_time)" json:"update_time"`
-}
-
-func (*Label) TableName() string {
-	return "blog_label"
+	db.BaseModel
+	LabelName string `sql:"type:varchar(100)" gorm:"column(label_name)" json:"label_name"`
+	Order     int    `sql:"type:tinyint(2);default:0" gorm:"column(order)" json:"order" comment:"排序：越小越靠前"`
+	IsShow    int    `sql:"type:tinyint(1);default:0" gorm:"column(is_show)" json:"is_show" comment:"是否显示：0-不显示，1-显示"`
+	IsDel     int    `sql:"type:tinyint(1);default:0" gorm:"column(is_del)" json:"is_del" comment:"是否删除：0-不删除，1-删除"`
 }
 
 type Ll struct {

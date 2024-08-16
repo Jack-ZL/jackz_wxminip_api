@@ -7,23 +7,17 @@ import (
 )
 
 type Article struct {
-	Id          uint64 `gorm:"column(id)" json:"id"`
-	Title       string `gorm:"column(title)" json:"title"`
-	Content     string `gorm:"column(content)" json:"content"`
-	Author      string `gorm:"column(author)" json:"author"`
-	LabelId     int    `gorm:"column(label_id)" json:"label_id"`
-	CatId       int    `gorm:"column(cat_id)" json:"cat_id"`
-	ImgUrl      string `gorm:"column(img_url)" json:"img_url"`
-	IsHot       int    `gorm:"column(is_hot)" json:"is_hot"`
-	IsShow      int    `gorm:"column(is_show)" json:"is_show"`
-	IsDel       int    `gorm:"column(is_del)" json:"is_del"`
-	AddTime     uint64 `gorm:"column(add_time)" json:"add_time"`
-	UpdateTime  uint64 `gorm:"column(update_time)" json:"update_time"`
-	ViewNumbers int    `gorm:"column(view_numbers)" json:"view_numbers"`
-}
-
-func (*Article) TableName() string {
-	return "blog_article"
+	db.BaseModel
+	Title       string `sql:"type:varchar(256)" gorm:"column(title)" json:"title" comment:"文章标题"`
+	Content     string `sql:"type:text" gorm:"column(content)" json:"content" comment:"文章内容"`
+	Author      string `sql:"type:varchar(256);default:''" gorm:"column(author)" json:"author" comment:"作者"`
+	LabelId     int64  `sql:"type:int(10);default:0" gorm:"column(label_id)" json:"label_id" comment:"标签id"`
+	CatId       int64  `sql:"type:int(10);default:0" gorm:"column(cat_id)" json:"cat_id" comment:"分类id"`
+	CoverImg    string `sql:"type:varchar(256)" gorm:"column(cover_img)" json:"cover_img" comment:"封面图片"`
+	IsHot       int    `sql:"type:tinyint(1);default:0" gorm:"column(is_hot)" json:"is_hot" comment:"是否推荐：0-不推荐，1-推荐"`
+	IsShow      int    `sql:"type:tinyint(1);default:0" gorm:"column(is_show)" json:"is_show" comment:"是否显示：0-不显示，1-显示"`
+	IsDel       int    `sql:"type:tinyint(1);default:0" gorm:"column(is_del)" json:"is_del" comment:"是否删除：0-不删除，1-删除"`
+	ViewNumbers int64  `sql:"type:int(10);default:0" gorm:"column(view_numbers)" json:"view_numbers"  comment:"文章被浏览次数"`
 }
 
 type HotArt struct {

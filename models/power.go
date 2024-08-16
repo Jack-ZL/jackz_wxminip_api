@@ -5,21 +5,15 @@ import (
 )
 
 type Power struct {
-	Id         int    `gorm:"column(id)" json:"id"`
-	Level      int    `gorm:"column(level)" json:"level"`
-	ParentId   int    `gorm:"column(parent_id)" json:"parent_id"`
-	Icon       string `gorm:"column(icon)" json:"icon"`
-	Name       string `gorm:"column(name)" json:"name"`
-	Path       string `gorm:"column(path)" json:"path"`
-	Desc       string `gorm:"column(desc)" json:"desc"`
-	Order      int    `gorm:"column(order)" json:"order"`
-	IsShow     int    `gorm:"column(is_show)" json:"is_show"`
-	CreateTime uint64 `gorm:"column(create_time)" json:"create_time"`
-	UpdateTime uint64 `gorm:"column(update_time)" json:"update_time"`
-}
-
-func (*Power) TableName() string {
-	return "blog_power"
+	db.BaseModel
+	Level    int    `sql:"type:tinyint(1)" gorm:"column(level)" json:"level"`
+	ParentId int64  `sql:"type:int(10);default:0" gorm:"column(parent_id)" json:"parent_id"`
+	Icon     string `sql:"type:varchar(50)" gorm:"column(icon)" json:"icon"`
+	Name     string `sql:"type:varchar(50)" gorm:"column(name)" json:"name"`
+	Path     string `sql:"type:varchar(50)" gorm:"column(path)" json:"path"`
+	Desc     string `sql:"type:varchar(100)" gorm:"column(desc)" json:"desc"`
+	Order    int    `sql:"type:tinyint(2);default:0" gorm:"column(order)" json:"order" comment:"排序：越小越靠前"`
+	IsShow   int    `sql:"type:tinyint(1);default:0" gorm:"column(is_show)" json:"is_show" comment:"是否显示：0-不显示，1-显示"`
 }
 
 /**
