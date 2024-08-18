@@ -9,3 +9,10 @@ const (
 	ES_CATEGORY_INDEX = "category_index"
 	ES_SET_INDEX      = "set_index"
 )
+
+const (
+	NO_LIMIT       = -1
+	NO_OFFSET      = -1
+	DEFAULT_OFFSET = 0
+	DEFAULT_LIMIT  = 10
+)

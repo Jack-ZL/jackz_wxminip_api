@@ -7,8 +7,6 @@ import (
 
 // 生成表
 func main() {
-	db.Mysql.LogMode(true)
-
 	db.Mysql.AutoMigrate(&models.Admin{})
 	db.Mysql.AutoMigrate(&models.Article{})
 	db.Mysql.AutoMigrate(&models.Category{})

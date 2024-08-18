@@ -13,13 +13,11 @@ import (
 
 type BaseModel struct {
 	Id        int64     `sql:"type:bigint(20);primary_key;autoIncrement" json:"id"`
-	UpdatedAt time.Time `sql:"type:timestamp;not null;default:current_timestamp on update current_timestamp" json:"updated_at"`
 	CreatedAt time.Time `sql:"type:timestamp;not null;default:current_timestamp" json:"created_at"`
+	UpdatedAt time.Time `sql:"type:timestamp;not null;default:current_timestamp on update current_timestamp" json:"updated_at"`
 }
 
-/*
-公共db模型
-*/
+// 公共db模型
 var Mysql *gorm.DB
 
 /*

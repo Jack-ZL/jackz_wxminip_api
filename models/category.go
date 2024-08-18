@@ -7,7 +7,7 @@ import (
 
 type Category struct {
 	db.BaseModel
-	ParentId int64  `sql:"type:int(10);default:0" gorm:"column(parent_id)" json:"parent_id" comment:"父级分类id"`
+	ParentId int64  `sql:"type:bigint(20);default:0" gorm:"column(parent_id)" json:"parent_id" comment:"父级分类id"`
 	Icon     string `sql:"type:varchar(50);default:''" gorm:"column(icon)" json:"icon" comment:"分类图标icon"`
 	CatName  string `sql:"type:varchar(64);default:''" gorm:"column(cat_name)" json:"cat_name" comment:"分类名称"`
 	Content  string `sql:"type:varchar(100);default:''" gorm:"column(content)" json:"content" comment:"分类简介"`

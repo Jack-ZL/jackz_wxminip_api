@@ -113,3 +113,8 @@ func AdminPvl(limit, offset int, field, keyword string) ([]PageVisitLog, int64) 
 	l.Select(field).Order("create_time desc").Limit(limit).Offset(offset).Scan(&a)
 	return a, c
 }
+
+func (l *PageVisitLog) Create() error {
+	err := db.Mysql.Model(PageVisitLog{}).Create(l).Error
+	return err
+}

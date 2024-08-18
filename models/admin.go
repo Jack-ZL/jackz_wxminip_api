@@ -14,6 +14,12 @@ type Admin struct {
 	Email    string `sql:"type:varchar(50);default:''" gorm:"column(email)" json:"email" comment:"邮箱"`
 }
 
+func GetMysqlVersion() string {
+	var version string
+	db.Mysql.Raw("SELECT VERSION()").Scan(&version)
+	return version
+}
+
 /**
  * AdminUserInfo
  * @Description: 后台登录用户信息

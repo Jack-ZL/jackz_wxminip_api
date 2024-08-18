@@ -3,6 +3,7 @@ package controllers
 import (
 	"blog_api/db"
 	"blog_api/models"
+	"blog_api/params"
 	"blog_api/utils"
 	"fmt"
 	"github.com/gin-gonic/gin"
@@ -23,12 +24,14 @@ type AdminController struct {
  * @param c
  */
 func (u AdminController) AdminUserLogin(c *gin.Context) {
-	username := strings.TrimSpace(c.Query("username"))
-	password := strings.TrimSpace(c.Query("password"))
-	valid := validation.Validation{}
-	valid.Required(username, "用户名不能为空")
-	valid.Required(password, "密码不能为空")
+	req := &params.AdminRequest{}
+	err := c.BindJSON(req)
 
+	username := strings.TrimSpace(req.Username)
+	password := strings.TrimSpace(req.Password)
+	valid := validation.Validation{}
+	valid.Required(strings.TrimSpace(req.Username), "用户名不能为空")
+	valid.Required(strings.TrimSpace(req.Password), "密码不能为空")
 	if valid.HasErrors() {
 		for _, err := range valid.Errors {
 			u.error(c, err.Key, "")
@@ -36,11 +39,9 @@ func (u AdminController) AdminUserLogin(c *gin.Context) {
 		}
 	}
 
-	where := fmt.Sprintf("username = '%s'", username)
-	auinfo, err := models.AdminUserInfo(where)
-
+	auinfo, err := models.AdminUserInfo(fmt.Sprintf("username = '%s'", username))
 	if err != nil {
-		u.error(c, "该用户不存在", "")
+		u.error(c, "管理不存在", "")
 		return
 	}
 
@@ -68,11 +69,12 @@ func (u AdminController) AdminUserLogin(c *gin.Context) {
  * @param c
  */
 func (u AdminController) AdminDataPanel(c *gin.Context) {
+
 	data_panel := map[string]interface{}{
 		"art_count":     models.ArtCount(),
 		"date":          time.Now().Format("2006-01-02"),
 		"go":            "go1.20.14",
-		"sql":           "MySQL-5.7.34",
+		"sql":           models.GetMysqlVersion,
 		"server":        "Nginx-1.18.0",
 		"system":        "CentOS Linux release 7.7.1908 (Core)",
 		"redis":         "6.2.6",

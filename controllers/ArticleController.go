@@ -3,11 +3,11 @@ package controllers
 import (
 	"blog_api/db"
 	"blog_api/models"
+	"blog_api/params"
 	"blog_api/utils"
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"github.com/keemi-zhou/validation"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -38,19 +38,18 @@ func (a ArticleController) IndexHotArticleList(c *gin.Context) {
  * @param c
  */
 func (a ArticleController) IndexArticleListByCat(c *gin.Context) {
-	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
-	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "6"))
-	cat_id, _ := strconv.Atoi(c.DefaultQuery("cid", "0"))
-	lid, _ := strconv.Atoi(c.DefaultQuery("lid", "0"))
-	keyword := c.DefaultQuery("keyword", "")
-	offset := (page - 1) * limit
-
-	list, total := models.ArticleListByCat(limit, offset, cat_id, lid, keyword, 0)
-	data := make(map[string]interface{})
-	data["data"] = list
-	data["total"] = total
-	data["url"] = "http://" + c.Request.Host + "/static"
-	a.success(c, "success", data)
+	filter, limit, offset, err := utils.GetFilterAndLimitOffset(c)
+	if err != nil {
+		a.error(c, "参数解析失败", err.Error())
+	}
+	filter["action_type"] = 0
+	list, total := models.ArticleListByCat(limit, offset, filter)
+	resp := params.ArticleListResponse{
+		List:  list,
+		Total: total,
+		Url:   "http://" + c.Request.Host + "/static",
+	}
+	a.success(c, "success", resp)
 	return
 }
 
@@ -131,17 +130,17 @@ func (a ArticleController) IndexArticleDetail(c *gin.Context) {
  * @param c
  */
 func (a ArticleController) AdminArticleList(c *gin.Context) {
-	keyword := strings.TrimSpace(c.DefaultQuery("keyword", ""))
-	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
-	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
-	offset := (page - 1) * limit
+	filter, limit, offset, err := utils.GetFilterAndLimitOffset(c)
+	if err != nil {
+		a.error(c, "参数解析失败", err.Error())
+	}
+	list, total := models.ArticleListByCat(limit, offset, filter)
 
-	list, total := models.ArticleListByCat(limit, offset, 0, 0, keyword, 1)
-
-	data := make(map[string]interface{})
-	data["data"] = list
-	data["total"] = total
-	data["url"] = "http://" + c.Request.Host + "/static"
-	a.success(c, "success", data)
+	resp := params.ArticleListResponse{
+		List:  list,
+		Total: total,
+		Url:   "http://" + c.Request.Host + "/static",
+	}
+	a.success(c, "success", resp)
 	return
 }

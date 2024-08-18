@@ -11,6 +11,9 @@ type SetController struct {
 	BaseController
 }
 
+/*
+设置项列表
+*/
 func (s SetController) AdminSetList(c *gin.Context) {
 	keyword := strings.TrimSpace(c.DefaultQuery("keyword", ""))
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
@@ -25,6 +28,9 @@ func (s SetController) AdminSetList(c *gin.Context) {
 	return
 }
 
+/*
+根据key获取设置
+*/
 func (s SetController) Get(c *gin.Context) {
 	key := strings.TrimSpace(c.DefaultQuery("key", ""))
 	if key == "" {

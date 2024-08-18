@@ -28,10 +28,30 @@ func AdminPrVisit(limit, offset int, field, keyword string) ([]PrVisitControl, i
 	return a, c
 }
 
-func AddPrVisitControl(pr PrVisitControl) error {
-	err := db.Mysql.Model(PrVisitControl{}).Create(pr).Error
+func (p *PrVisitControl) AddPrVisitControl() error {
+	err := db.Mysql.Model(PrVisitControl{}).Create(p).Error
 	if err != nil {
 		return err
 	}
 	return nil
+}
+
+func (p *PrVisitControl) PrValidTimeCheck(pvl *PageVisitLog) (bool, error) {
+	pvc := new(PrVisitControl)
+	err := db.Mysql.Model(PrVisitControl{}).Where("rand_str", p.RandStr).Find(&pvc).Error
+	if err != nil {
+		return false, err
+	}
+
+	if pvc != nil && pvc.Id > 0 {
+		if pvc.ValidTime.Before(time.Now()) {
+			return true, nil
+		}
+		return false, nil
+	}
+	err = pvl.Create()
+	if err != nil {
+		return false, err
+	}
+	return false, nil
 }

@@ -7,12 +7,14 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/gin-gonic/gin"
 	"gopkg.in/gomail.v2"
 	"io"
 	"math"
 	"math/rand"
 	"net"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -174,4 +176,33 @@ func SendMail(mailTo []string, subject string, body string) error {
 	// d.TLSConfig = &tls.Config{InsecureSkipVerify: true}
 	err := d.DialAndSend(m)
 	return err
+}
+
+func GetFilterAndLimitOffset(c *gin.Context) (map[string]interface{}, int, int, error) {
+	filter := make(map[string]interface{})
+	for param, value := range c.Request.URL.Query() {
+		if param != "limit" && param != "page" {
+			if len(value) == 0 {
+				filter[param] = ""
+				continue
+			}
+			filter[param] = strings.TrimSpace(value[0])
+		}
+	}
+
+	// 每页多少条
+	limit, intParseErr := strconv.Atoi(c.DefaultQuery("limit", strconv.Itoa(DEFAULT_LIMIT)))
+	if intParseErr != nil {
+		return nil, 0, 0, intParseErr
+	}
+	if limit > 100 {
+		limit = 100
+	}
+	// 第几页
+	page, intParseErr := strconv.Atoi(c.DefaultQuery("page", strconv.Itoa(DEFAULT_OFFSET)))
+	if intParseErr != nil {
+		return nil, 0, 0, intParseErr
+	}
+	offset := (page - 1) * limit
+	return filter, limit, offset, nil
 }

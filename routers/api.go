@@ -22,7 +22,7 @@ func ApiInit(r *gin.Engine) {
 	aApi := r.Group("/admin", middleware.AdminMiddleware)
 	{
 		aApi.GET("/panel", controllers.AdminController{}.AdminDataPanel)          // 后台首页数据面板
-		aApi.GET("/ptree", controllers.PowerController{}.PowerList)               // 后台左侧菜单栏
+		aApi.GET("/ptree", controllers.PowerController{}.PowerTree)               // 后台左侧菜单栏
 		aApi.GET("/logout", controllers.AdminController{}.AdminLogout)            // 后台退出登录
 		aApi.GET("/article", controllers.ArticleController{}.AdminArticleList)    // 管理后台——文章列表
 		aApi.GET("/label", controllers.LabelController{}.AdminLabelList)          // 管理后台——标签列表
