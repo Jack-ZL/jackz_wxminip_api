@@ -6,7 +6,6 @@ import (
 	"blog_api/params"
 	"blog_api/utils"
 	"encoding/json"
-	"fmt"
 	"github.com/gin-gonic/gin"
 	"strings"
 	"time"
@@ -60,7 +59,6 @@ func (p PrVisitController) PvcCheck(c *gin.Context) {
 		p.error(c, "post params get error", err.Error())
 		return
 	}
-	fmt.Println(res)
 	resJson, _ := json.Marshal(res)
 	client := c.Request.Header.Get("User-Agent")
 	ip2int, err := utils.Ip2Long(res.Ip)

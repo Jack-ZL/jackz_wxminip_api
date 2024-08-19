@@ -104,7 +104,6 @@ func (u AdminController) AdminDataPanel(c *gin.Context) {
  */
 func (u AdminController) AdminLogout(c *gin.Context) {
 	auid, exists := c.Get("auid")
-	fmt.Printf("=====auid==%v", auid)
 	if !exists {
 		u.error(c, "token error", "")
 		return
