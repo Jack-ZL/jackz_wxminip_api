@@ -13,6 +13,7 @@ import (
 	"math"
 	"math/rand"
 	"net"
+	"reflect"
 	"sort"
 	"strconv"
 	"strings"
@@ -205,4 +206,19 @@ func GetFilterAndLimitOffset(c *gin.Context) (map[string]interface{}, int, int, 
 	}
 	offset := (page - 1) * limit
 	return filter, limit, offset, nil
+}
+
+func Struct2Map(s interface{}) map[string]interface{} {
+	out := make(map[string]interface{})
+	v := reflect.ValueOf(s)
+	if v.Kind() == reflect.Ptr {
+		v = v.Elem()
+	}
+
+	for i := 0; i < v.NumField(); i++ {
+		fieldName := v.Type().Field(i).Name
+		fieldValue := v.Field(i).Interface()
+		out[fieldName] = fieldValue
+	}
+	return out
 }

@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -25,16 +24,29 @@ type PrVisitController struct {
  * @param c
  */
 func (l PrVisitController) AdminPrVisitList(c *gin.Context) {
-	keyword := strings.TrimSpace(c.DefaultQuery("keyword", ""))
-	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
-	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
-	offset := (page - 1) * limit
+	filter, limit, offset, err := utils.GetFilterAndLimitOffset(c)
+	if err != nil {
+		l.error(c, "get PrVisitList error")
+		return
+	}
 
-	list, total := models.AdminPrVisit(limit, offset, "*", keyword)
-	data := make(map[string]interface{})
-	data["list"] = list
-	data["total"] = total
-	l.success(c, "success", data)
+	list, total := models.AdminPrVisit(limit, offset, "*", filter)
+
+	data := []*params.PrVisitControl{}
+	for _, v := range list {
+		data = append(data, &params.PrVisitControl{
+			Id:        v.Id,
+			CreatedAt: v.CreatedAt.Unix(),
+			UpdatedAt: v.UpdatedAt.Unix(),
+			RandStr:   v.RandStr,
+			ValidTime: v.ValidTime.Unix(),
+		})
+	}
+	rsp := &params.PrVisitControlListResponse{
+		List:  data,
+		Total: total,
+	}
+	l.success(c, "success", rsp)
 	return
 }
 
@@ -96,26 +108,44 @@ func (p PrVisitController) PvcCheck(c *gin.Context) {
 /*
 生成一个随机链接
 */
-func (p PrVisitController) Make(c *gin.Context) {
-	randStr := c.PostForm("rand_str")
-	validTimeStr := c.PostForm("valid_time")
-
-	if randStr == "" {
-		randStr = utils.GetRandomString(8)
-	}
-
-	validTime := time.Now().Add(2 * time.Hour)
-	if validTimeStr != "" {
-		validTimeInt, _ := strconv.ParseInt(validTimeStr, 10, 64)
-		validTime = time.Unix(validTimeInt, 0)
+func (p PrVisitController) AddPrUrl(c *gin.Context) {
+	req := params.AddPvcRequest{}
+	err := c.BindJSON(&req)
+	if err != nil {
+		p.error(c, "参数解析失败", err.Error())
+		return
 	}
 	pvc := &models.PrVisitControl{
-		RandStr:   randStr,
-		ValidTime: validTime,
+		BaseModel: db.BaseModel{
+			Id: utils.NextId(),
+		},
+		RandStr: utils.GetRandomString(8),
 	}
-	err := pvc.AddPrVisitControl()
+	if req.ValidDay > 0 {
+		pvc.ValidTime = time.Now().AddDate(0, 0, req.ValidDay)
+	} else {
+		pvc.ValidTime = time.Now().Add(2 * time.Hour)
+	}
+	err = pvc.AddPrVisitControl()
 	if err != nil {
-		p.error(c, "create error", err.Error())
+		p.error(c, "create pvc url error", err.Error())
+		return
+	}
+	p.success(c, "success", "")
+	return
+}
+
+func (p PrVisitController) EditPvc(c *gin.Context) {
+	id := strings.TrimSpace(c.DefaultQuery("id", ""))
+	if id == "" {
+		p.error(c, "参数为空")
+		return
+	}
+
+	pvc := &models.PrVisitControl{}
+	err := pvc.Update(id)
+	if err != nil {
+		p.error(c, err.Error())
 		return
 	}
 	p.success(c, "success", "")

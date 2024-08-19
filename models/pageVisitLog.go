@@ -98,20 +98,29 @@ func RecodeViewLog(log PageVisitLog, art_id string, view_type int) {
 	}
 }
 
-func AdminPvl(limit, offset int, field, keyword string) ([]PageVisitLog, int64) {
-	var a []PageVisitLog
+func AdminPvl(limit, offset int, field string, filter map[string]interface{}) ([]*PageVisitLog, int64, error) {
+	var a []*PageVisitLog
 	var c int64
 	l := db.Mysql.Model(&PageVisitLog{})
-	if keyword != "" {
-		ids, err := db.SearchKeyword(keyword, utils.ES_LABEL_INDEX)
+
+	keyword, ok := filter["keyword"]
+	if ok && keyword != "" {
+		ids, err := db.SearchKeyword(keyword.(string), utils.ES_LABEL_INDEX)
 		if err != nil {
-			return a, 0
+			return nil, 0, err
 		}
-		l.Where("id in (?)", ids)
+		l = l.Where("id in (?)", ids)
 	}
-	l.Count(&c)
-	l.Select(field).Order("create_time desc").Limit(limit).Offset(offset).Scan(&a)
-	return a, c
+	err := l.Count(&c).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	err = l.Select(field).Order("created_at desc").Limit(limit).Offset(offset).Find(&a).Error
+	if err != nil {
+		return nil, 0, err
+	}
+	return a, c, nil
 }
 
 func (l *PageVisitLog) Create() error {

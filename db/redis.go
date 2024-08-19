@@ -17,6 +17,12 @@ func init() {
 		Password: conf.REDIS_AUTH,
 		DB:       redis_database,
 	})
+	pong, err := Redis.Ping().Result()
+	if err != nil {
+		fmt.Printf("===Redis==Ping==%v", err.Error())
+		panic("Redis==Ping==failed")
+	}
+	fmt.Printf("====redis=conect=success==%v \n", pong)
 }
 
 func RedisSet(key string, value interface{}, expire int) (string, error) {

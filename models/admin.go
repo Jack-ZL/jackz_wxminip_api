@@ -14,10 +14,13 @@ type Admin struct {
 	Email    string `sql:"type:varchar(50);default:''" gorm:"column(email)" json:"email" comment:"邮箱"`
 }
 
-func GetMysqlVersion() string {
+func GetMysqlVersion() (string, error) {
 	var version string
-	db.Mysql.Raw("SELECT VERSION()").Scan(&version)
-	return version
+	err := db.Mysql.Raw("SELECT VERSION()").Scan(&version).Error
+	if err != nil {
+		return "", err
+	}
+	return version, nil
 }
 
 /**

@@ -2,7 +2,6 @@ package middleware
 
 import (
 	"blog_api/db"
-	"fmt"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
@@ -15,8 +14,14 @@ import (
  */
 func AdminMiddleware(c *gin.Context) {
 	token := c.GetHeader("Authorization")
-	auid, _ := db.RedisGet(token)
-	fmt.Println("====auid====", auid)
+	auid, err := db.RedisGet(token)
+	if err != nil {
+		c.AbortWithStatusJSON(http.StatusOK, gin.H{
+			"code":    50014,
+			"message": "token已失效，重新登录",
+			"data":    "",
+		})
+	}
 	if auid == "" {
 		c.Set("auid", auid)
 		c.AbortWithStatusJSON(http.StatusOK, gin.H{
@@ -26,4 +31,6 @@ func AdminMiddleware(c *gin.Context) {
 		})
 		return
 	}
+
+	return
 }

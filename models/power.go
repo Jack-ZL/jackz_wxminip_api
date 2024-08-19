@@ -2,10 +2,9 @@ package models
 
 import (
 	"blog_api/db"
-	"time"
 )
 
-type Power struct {
+type Menu struct {
 	db.BaseModel
 	Level    int    `sql:"type:tinyint(1)" gorm:"column(level)" json:"level"`
 	ParentId int64  `sql:"type:bigint(20);default:0" gorm:"column(parent_id)" json:"parent_id"`
@@ -18,41 +17,47 @@ type Power struct {
 }
 
 type PowerTree struct {
-	Id        int64     `json:"id"`
-	CreatedAt time.Time `json:"created_at"`
-	Level     int       `json:"level"`
-	ParentId  int64     `json:"parent_id"`
-	Icon      string    `json:"icon"`
-	Name      string    `json:"name"`
-	Path      string    `json:"path"`
-	Desc      string    `json:"desc"`
-	Order     int       `json:"order"`
-	IsShow    int       `json:"is_show"`
-	Children  []*PowerTree
+	*Menu
+	Children []*PowerTree `json:"children"`
 }
 
 /*
 菜单列表
 */
-func (p *Power) AdminPowerList(limit, offset int, filter map[string]interface{}) ([]*PowerTree, int64, error) {
-	dbCli := db.Mysql.Model(&Power{}).Where("is_show", 1)
-	var pp []*PowerTree
+func (p *Menu) AdminPowerList(limit, offset int, filter map[string]interface{}) ([]*Menu, int64, error) {
+	dbCli := db.Mysql.Model(&Menu{}).Where("is_show", 1)
+	var pp []*Menu
 	var count int64
 
 	keyWord, ok := filter["keyword"]
 	if ok && keyWord != "" {
 		dbCli = dbCli.Where("name like ?", "%"+keyWord.(string)+"%")
 	}
+	level, ok := filter["level"]
+	if ok {
+		dbCli = dbCli.Where("level", level)
+	}
+
 	err := dbCli.Count(&count).Error
 
 	if limit > 0 && offset > 0 {
-		err = dbCli.Order("order").Offset(offset).Limit(limit).Find(&pp).Error
+		err = dbCli.Order("`order`").Offset(offset).Limit(limit).Scan(&pp).Error
 	} else {
-		err = dbCli.Order("order").Find(&pp).Error
+		err = dbCli.Order("`order`").Scan(&pp).Error
 	}
 
 	if err != nil {
 		return nil, 0, err
 	}
 	return pp, count, nil
+}
+
+func (m *Menu) Create() error {
+	err := db.Mysql.Model(&Menu{}).Create(m).Error
+	return err
+}
+
+func (m *Menu) Update(updates map[string]interface{}) error {
+	err := db.Mysql.Model(&Menu{}).Where("id", m.Id).Updates(updates).Error
+	return err
 }

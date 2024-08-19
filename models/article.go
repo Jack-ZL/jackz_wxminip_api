@@ -60,10 +60,13 @@ func HotArticleList(limit string) []HotArt {
 	return hotart
 }
 
-func ArtCount() int64 {
+func ArtCount() (int64, error) {
 	var ac int64
-	db.Mysql.Model(&Article{}).Where("is_del", 0).Count(&ac)
-	return ac
+	err := db.Mysql.Model(&Article{}).Where("is_del", 0).Count(&ac).Error
+	if err != nil {
+		return 0, err
+	}
+	return ac, nil
 }
 
 /**

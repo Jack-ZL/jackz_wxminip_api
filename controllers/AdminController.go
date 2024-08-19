@@ -69,12 +69,21 @@ func (u AdminController) AdminUserLogin(c *gin.Context) {
  * @param c
  */
 func (u AdminController) AdminDataPanel(c *gin.Context) {
-
+	artCount, err := models.ArtCount()
+	if err != nil {
+		u.error(c, "获取文章数失败", "")
+		return
+	}
+	mysqlVersion, err := models.GetMysqlVersion()
+	if err != nil {
+		u.error(c, "数据库版本获取失败", "")
+		return
+	}
 	data_panel := map[string]interface{}{
-		"art_count":     models.ArtCount(),
+		"art_count":     artCount,
 		"date":          time.Now().Format("2006-01-02"),
 		"go":            "go1.20.14",
-		"sql":           models.GetMysqlVersion,
+		"sql":           "MySQL " + mysqlVersion,
 		"server":        "Nginx-1.18.0",
 		"system":        "CentOS Linux release 7.7.1908 (Core)",
 		"redis":         "6.2.6",
@@ -94,10 +103,19 @@ func (u AdminController) AdminDataPanel(c *gin.Context) {
  * @param c
  */
 func (u AdminController) AdminLogout(c *gin.Context) {
-	auid, _ := c.Get("auid")
+	auid, exists := c.Get("auid")
+	fmt.Printf("=====auid==%v", auid)
+	if !exists {
+		u.error(c, "token error", "")
+		return
+	}
 	token := utils.Md5Encrypt(fmt.Sprintf("%v", auid))
 	res, err := db.RedisDel(token)
-	fmt.Println("退出登录删除redis：", res, err)
+	if err != nil || res <= 0 {
+		u.error(c, "logout failed", "")
+		return
+	}
+
 	c.Set("auid", 0)
 
 	u.success(c, "success_logout", "")
