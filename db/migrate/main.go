@@ -12,7 +12,7 @@ func main() {
 	db.Mysql.AutoMigrate(&models.Category{})
 	db.Mysql.AutoMigrate(&models.Label{})
 	db.Mysql.AutoMigrate(&models.PageVisitLog{})
-	db.Mysql.AutoMigrate(&models.Power{})
+	db.Mysql.AutoMigrate(&models.Menu{})
 	db.Mysql.AutoMigrate(&models.PrVisitControl{})
 	db.Mysql.AutoMigrate(&models.Role{})
 	db.Mysql.AutoMigrate(&models.Set{})
