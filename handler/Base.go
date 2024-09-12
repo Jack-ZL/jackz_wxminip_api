@@ -1,11 +1,11 @@
-package controllers
+package handler
 
 import (
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
 
-type BaseController struct {
+type BaseService struct {
 }
 
 /**
@@ -17,7 +17,7 @@ type JsonRespones struct {
 	Data    interface{} `json:"data"`
 }
 
-func (b BaseController) success(c *gin.Context, api ...interface{}) {
+func (b BaseService) success(c *gin.Context, api ...interface{}) {
 	c.AbortWithStatusJSON(http.StatusOK, JsonRespones{
 		Code:    0,
 		Message: api[0],
@@ -26,7 +26,7 @@ func (b BaseController) success(c *gin.Context, api ...interface{}) {
 	return
 }
 
-func (b BaseController) error(c *gin.Context, api ...interface{}) {
+func (b BaseService) error(c *gin.Context, api ...interface{}) {
 	c.AbortWithStatusJSON(http.StatusOK, JsonRespones{
 		Code:    1,
 		Message: api[0],

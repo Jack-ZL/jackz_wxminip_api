@@ -1,4 +1,4 @@
-package models
+package store
 
 import (
 	"blog_api/db"
@@ -6,14 +6,14 @@ import (
 
 type Menu struct {
 	db.BaseModel
-	Level    int    `sql:"type:tinyint(1)" gorm:"column(level)" json:"level"`
-	ParentId int64  `sql:"type:bigint(20);default:0" gorm:"column(parent_id)" json:"parent_id"`
-	Icon     string `sql:"type:varchar(50)" gorm:"column(icon)" json:"icon"`
-	Name     string `sql:"type:varchar(50)" gorm:"column(name)" json:"name"`
-	Path     string `sql:"type:varchar(50)" gorm:"column(path)" json:"path"`
-	Desc     string `sql:"type:varchar(100)" gorm:"column(desc)" json:"desc"`
-	Order    int    `sql:"type:tinyint(2);default:0" gorm:"column(order)" json:"order" comment:"排序：越小越靠前"`
-	IsShow   int    `sql:"type:tinyint(1);default:0" gorm:"column(is_show)" json:"is_show" comment:"是否显示：0-不显示，1-显示"`
+	Level    int    `gorm:"type:tinyint(1);not null;default:1" json:"level"`
+	ParentId int64  `gorm:"type:int(10);not null;default:0" json:"parent_id"`
+	Icon     string `gorm:"type:varchar(50);not null;default:''" json:"icon"`
+	Name     string `gorm:"type:varchar(50);not null;default:''" json:"name"`
+	Path     string `gorm:"type:varchar(50);not null;default:''" json:"path"`
+	Desc     string `gorm:"type:varchar(100);not null;default:''" json:"desc"`
+	Order    int    `gorm:"type:tinyint(3);not null;default:0" json:"order" comment:"排序：越小越靠前"`
+	IsShow   int    `gorm:"type:tinyint(1);not null;default:0" json:"is_show" comment:"是否显示：0-不显示，1-显示"`
 }
 
 type PowerTree struct {

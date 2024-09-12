@@ -13,14 +13,14 @@ var Redis *redis.Client
 func init() {
 	redis_database, _ := strconv.Atoi(conf.REDIS_DATABASE)
 	Redis = redis.NewClient(&redis.Options{
-		Addr:     conf.REDIS_HOST,
-		Password: conf.REDIS_AUTH,
-		DB:       redis_database,
+		Addr:       conf.REDIS_HOST,
+		Password:   conf.REDIS_AUTH,
+		DB:         redis_database,
+		MaxRetries: 3,
 	})
 	pong, err := Redis.Ping().Result()
 	if err != nil {
-		fmt.Printf("===Redis==Ping==%v", err.Error())
-		panic("Redis==Ping==failed")
+		panic("Redis Ping failed")
 	}
 	fmt.Printf("====redis=conect=success==%v \n", pong)
 }
@@ -67,32 +67,32 @@ func RedisZIncrBy(key string, increment float64, member string) {
 
 // 返回 key 所储存的值的类型。
 func RedisType(key string) (string, error) {
-	return Redis.Type(key).Result()
+	return Redis.Type(conf.REDIS_PREFIX + key).Result()
 }
 
 // 设置 key 的过期时间
 func RedisPexpireAt(key string, timeT time.Time) (bool, error) {
-	return Redis.PExpireAt(key, timeT).Result()
+	return Redis.PExpireAt(conf.REDIS_PREFIX+key, timeT).Result()
 }
 
 // 修改 key 的名称
 func RedisReName(oldKeyName, newKeyName string) (string, error) {
-	return Redis.Rename(oldKeyName, newKeyName).Result()
+	return Redis.Rename(conf.REDIS_PREFIX+oldKeyName, conf.REDIS_PREFIX+newKeyName).Result()
 }
 
 // 移除给定 key 的过期时间，使得 key 永不过期
 func RedisPersist(key string) (bool, error) {
-	return Redis.Persist(key).Result()
+	return Redis.Persist(conf.REDIS_PREFIX + key).Result()
 }
 
 // 将当前数据库的 key 移动到给定的数据库 db 当中
 func RedisMove(key string, destinationDb int64) (bool, error) {
-	return Redis.Move(key, destinationDb).Result()
+	return Redis.Move(conf.REDIS_PREFIX+key, destinationDb).Result()
 }
 
 // 设置 key 的过期时间
 func RedisExpire(key string, expiration time.Duration) (bool, error) {
-	return Redis.Expire(key, expiration).Result()
+	return Redis.Expire(conf.REDIS_PREFIX+key, expiration).Result()
 }
 
 /**
@@ -100,5 +100,5 @@ func RedisExpire(key string, expiration time.Duration) (bool, error) {
  * key 不存在时，返回 -2 。 当 key 存在但没有设置剩余生存时间时，返回 -1 。 否则，以毫秒为单位，返回 key 的剩余生存时间。
  */
 func RedisPttl(key string) (time.Duration, error) {
-	return Redis.PTTL(key).Result()
+	return Redis.PTTL(conf.REDIS_PREFIX + key).Result()
 }

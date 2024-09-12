@@ -1,23 +1,23 @@
-package controllers
+package handler
 
 import (
-	"blog_api/models"
 	"blog_api/params"
+	"blog_api/store"
 	"blog_api/utils"
 	"github.com/gin-gonic/gin"
 	"strconv"
 )
 
-type PowerController struct {
-	BaseController
+type MenuService struct {
+	BaseService
 }
 
 /**
  * PowerList
  * @Description: 后台的左侧菜单tree
  */
-func (p PowerController) PowerTree(c *gin.Context) {
-	ptree := models.Menu{}
+func (p MenuService) PowerTree(c *gin.Context) {
+	ptree := store.Menu{}
 
 	pList, _, err := ptree.AdminPowerList(utils.NO_OFFSET, utils.NO_LIMIT, map[string]interface{}{})
 	if err != nil {
@@ -62,14 +62,14 @@ func formatPowerTree(categories []*params.PowerTree, parentId int64) []*params.P
 /*
 获取菜单列表
 */
-func (p PowerController) AdminPowerList(c *gin.Context) {
+func (p MenuService) AdminPowerList(c *gin.Context) {
 	filter, limit, offset, err := utils.GetFilterAndLimitOffset(c)
 	if err != nil {
 		p.error(c, "参数解析错误", "")
 		return
 	}
 
-	power := &models.Menu{}
+	power := &store.Menu{}
 	list, cnt, err := power.AdminPowerList(limit, offset, filter)
 	if err != nil {
 		p.error(c, "菜单列表获取失败", "menu list get error")
@@ -84,11 +84,11 @@ func (p PowerController) AdminPowerList(c *gin.Context) {
 	return
 }
 
-func (p PowerController) PowerPost(c *gin.Context) {
+func (p MenuService) PowerPost(c *gin.Context) {
 	req := &params.PowerPostRequest{}
 	c.BindJSON(&req)
 	var err error
-	m := &models.Menu{}
+	m := &store.Menu{}
 	if req.Id == 0 { //添加操作
 		m.Id = utils.NextId()
 		m.Desc = req.Desc

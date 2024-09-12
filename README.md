@@ -1,7 +1,7 @@
-# blog_gin_api
+# jackz_wxminip_api
 
 #### 介绍
-基于gin框架的blog api项目
+基于gin框架的微信小程序后端接口
 #### 语言：golang
 
 ##### 配置读取：
@@ -9,7 +9,7 @@
 
 ##### 操作数据库：
 > `gorm.io/driver/mysql`
->
+> 
 > `gorm.io/gorm`
 
 ##### Elasticsearch：

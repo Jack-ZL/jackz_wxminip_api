@@ -8,7 +8,7 @@ type PageVisitLog struct {
 	Ip2int     uint64 `json:"ip2int"`
 	Location   string `json:"location"`
 	Client     string `json:"client"`
-	VisitTimes int    `json:"visit_times"`
+	VisitTimes int64  `json:"visit_times"`
 	Page       string `json:"page"`
 	Log        string `json:"log"`
 	LatelyTime int64  `json:"lately_time"`

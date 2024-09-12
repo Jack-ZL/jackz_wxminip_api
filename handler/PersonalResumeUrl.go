@@ -1,9 +1,9 @@
-package controllers
+package handler
 
 import (
 	"blog_api/db"
-	"blog_api/models"
 	"blog_api/params"
+	"blog_api/store"
 	"blog_api/utils"
 	"encoding/json"
 	"github.com/gin-gonic/gin"
@@ -11,8 +11,8 @@ import (
 	"time"
 )
 
-type PrVisitController struct {
-	BaseController
+type PersonalResumeUrlService struct {
+	BaseService
 }
 
 /**
@@ -22,14 +22,14 @@ type PrVisitController struct {
  * @receiver l
  * @param c
  */
-func (l PrVisitController) AdminPrVisitList(c *gin.Context) {
+func (l PersonalResumeUrlService) AdminPrVisitList(c *gin.Context) {
 	filter, limit, offset, err := utils.GetFilterAndLimitOffset(c)
 	if err != nil {
 		l.error(c, "get PrVisitList error")
 		return
 	}
 
-	list, total := models.AdminPrVisit(limit, offset, "*", filter)
+	list, total := store.AdminPrVisit(limit, offset, "*", filter)
 
 	data := []*params.PrVisitControl{}
 	for _, v := range list {
@@ -52,7 +52,7 @@ func (l PrVisitController) AdminPrVisitList(c *gin.Context) {
 /*
 链接有效性校验
 */
-func (p PrVisitController) PvcCheck(c *gin.Context) {
+func (p PersonalResumeUrlService) PvcCheck(c *gin.Context) {
 	res := &params.PvcCheckReq{}
 	err := c.BindJSON(res)
 	if err != nil {
@@ -66,7 +66,7 @@ func (p PrVisitController) PvcCheck(c *gin.Context) {
 		p.error(c, "ip 2 int error", err.Error())
 		return
 	}
-	log := &models.PageVisitLog{
+	log := &store.PageVisitLog{
 		BaseModel: db.BaseModel{
 			Id: utils.NextId(),
 		},
@@ -88,7 +88,7 @@ func (p PrVisitController) PvcCheck(c *gin.Context) {
 	}
 	log.Log = string(resJson)
 
-	pvc := &models.PrVisitControl{RandStr: res.T}
+	pvc := &store.PersonalResumeUrl{RandStr: res.T}
 	check, err := pvc.PrValidTimeCheck(log)
 	if err != nil {
 		p.error(c, "链接校验失败", err.Error())
@@ -106,14 +106,14 @@ func (p PrVisitController) PvcCheck(c *gin.Context) {
 /*
 生成一个随机链接
 */
-func (p PrVisitController) AddPrUrl(c *gin.Context) {
+func (p PersonalResumeUrlService) AddPrUrl(c *gin.Context) {
 	req := params.AddPvcRequest{}
 	err := c.BindJSON(&req)
 	if err != nil {
 		p.error(c, "参数解析失败", err.Error())
 		return
 	}
-	pvc := &models.PrVisitControl{
+	pvc := &store.PersonalResumeUrl{
 		BaseModel: db.BaseModel{
 			Id: utils.NextId(),
 		},
@@ -124,7 +124,7 @@ func (p PrVisitController) AddPrUrl(c *gin.Context) {
 	} else {
 		pvc.ValidTime = time.Now().Add(2 * time.Hour)
 	}
-	err = pvc.AddPrVisitControl()
+	err = pvc.AddPersonalResumeUrl()
 	if err != nil {
 		p.error(c, "create pvc url error", err.Error())
 		return
@@ -133,14 +133,14 @@ func (p PrVisitController) AddPrUrl(c *gin.Context) {
 	return
 }
 
-func (p PrVisitController) EditPvc(c *gin.Context) {
+func (p PersonalResumeUrlService) EditPvc(c *gin.Context) {
 	id := strings.TrimSpace(c.DefaultQuery("id", ""))
 	if id == "" {
 		p.error(c, "参数为空")
 		return
 	}
 
-	pvc := &models.PrVisitControl{}
+	pvc := &store.PersonalResumeUrl{}
 	err := pvc.Update(id)
 	if err != nil {
 		p.error(c, err.Error())

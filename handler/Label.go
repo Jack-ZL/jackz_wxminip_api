@@ -1,7 +1,9 @@
-package controllers
+package handler
 
 import (
-	"blog_api/models"
+	"blog_api/params"
+	"blog_api/store"
+	"blog_api/utils"
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"github.com/keemi-zhou/validation"
@@ -10,8 +12,8 @@ import (
 	"time"
 )
 
-type LabelController struct {
-	BaseController
+type LabelService struct {
+	BaseService
 }
 
 /**
@@ -21,10 +23,10 @@ type LabelController struct {
  * @receiver l
  * @param c
  */
-func (l LabelController) IndexLabel(c *gin.Context) {
+func (l LabelService) IndexLabel(c *gin.Context) {
 	where := "is_show = 1 and is_del = 0"
 	field := "id, label_name"
-	llist := models.LabelList(where, field)
+	llist := store.LabelList(where, field)
 	l.success(c, "success", llist)
 	return
 }
@@ -36,21 +38,38 @@ func (l LabelController) IndexLabel(c *gin.Context) {
  * @receiver l
  * @param c
  */
-func (l LabelController) AdminLabelList(c *gin.Context) {
-	keyword := strings.TrimSpace(c.DefaultQuery("keyword", ""))
-	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
-	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
-	offset := (page - 1) * limit
+func (l LabelService) AdminLabelList(c *gin.Context) {
+	filter, limit, offset, err := utils.GetFilterAndLimitOffset(c)
+	if err != nil {
+		l.error(c, "参数解析失败", err.Error())
+		return
+	}
+	label := &store.Label{}
+	llist, count, err := label.AdminLabelList(limit, offset, filter)
+	if err != nil {
+		l.error(c, "数据获取失败", err.Error())
+		return
+	}
+	data := []*params.LabelItem{}
+	for _, v := range llist {
+		data = append(data, &params.LabelItem{
+			CreatedAt: v.CreatedAt.Unix(),
+			Id:        v.Id,
+			IsShow:    v.IsShow,
+			LabelName: v.LabelName,
+			Order:     v.Order,
+			UpdatedAt: v.UpdatedAt.Unix(),
+		})
+	}
 
-	llist, count := models.AdminLabelList(limit, offset, "*", keyword)
-	data := make(map[string]interface{})
-	data["list"] = llist
-	data["count"] = count
-	l.success(c, "success", data)
+	l.success(c, "success", params.LabelListResponse{
+		Total: count,
+		List:  data,
+	})
 	return
 }
 
-func (l LabelController) AdminLabelSwitch(c *gin.Context) {
+func (l LabelService) AdminLabelSwitch(c *gin.Context) {
 	lid := strings.TrimSpace(c.DefaultQuery("lid", "0"))
 	field := strings.TrimSpace(c.DefaultQuery("field", ""))
 	value, _ := strconv.Atoi(c.DefaultQuery("value", "0"))
@@ -68,7 +87,7 @@ func (l LabelController) AdminLabelSwitch(c *gin.Context) {
 	data := map[string]interface{}{
 		field: value,
 	}
-	err := models.AdminLabelUpdateField(where, data)
+	err := store.AdminLabelUpdateField(where, data)
 	if err != nil {
 		l.error(c, err)
 		return
@@ -77,7 +96,7 @@ func (l LabelController) AdminLabelSwitch(c *gin.Context) {
 	return
 }
 
-func (l LabelController) AdminLabelSave(c *gin.Context) {
+func (l LabelService) AdminLabelSave(c *gin.Context) {
 	lid, _ := strconv.Atoi(c.DefaultQuery("id", "0"))
 	label_name := strings.TrimSpace(c.DefaultQuery("label_name", ""))
 	order, _ := strconv.Atoi(c.DefaultQuery("order", "0"))
@@ -103,7 +122,7 @@ func (l LabelController) AdminLabelSave(c *gin.Context) {
 	} else {
 		data["update_time"] = time.Now().Unix()
 	}
-	err := models.AdminLabelCreateOrUpdate(lid, where, data)
+	err := store.AdminLabelCreateOrUpdate(lid, where, data)
 	if err != nil {
 		l.error(c, err, "")
 	}

@@ -1,28 +1,28 @@
-package controllers
+package handler
 
 import (
-	"blog_api/models"
 	"blog_api/params"
+	"blog_api/store"
 	"blog_api/utils"
 	"github.com/gin-gonic/gin"
 	"strings"
 )
 
-type SetController struct {
-	BaseController
+type SetService struct {
+	BaseService
 }
 
 /*
 设置项列表
 */
-func (s SetController) AdminSetList(c *gin.Context) {
+func (s SetService) AdminSetList(c *gin.Context) {
 	filter, limit, offset, err := utils.GetFilterAndLimitOffset(c)
 	if err != nil {
 		s.error(c, "get setList error")
 		return
 	}
 
-	list, total, err := models.AdminSetList(limit, offset, "*", filter)
+	list, total, err := store.AdminSetList(limit, offset, "*", filter)
 	if err != nil {
 		s.error(c, "get setList error")
 		return
@@ -36,7 +36,7 @@ func (s SetController) AdminSetList(c *gin.Context) {
 			UpdatedAt: v.UpdatedAt.Unix(),
 			Key:       v.Key,
 			Value:     v.Value,
-			Status:    v.Status,
+			Status:    v.State,
 			Remark:    v.Remark,
 		})
 	}
@@ -52,13 +52,13 @@ func (s SetController) AdminSetList(c *gin.Context) {
 /*
 根据key获取设置
 */
-func (s SetController) Get(c *gin.Context) {
+func (s SetService) Get(c *gin.Context) {
 	key := strings.TrimSpace(c.DefaultQuery("key", ""))
 	if key == "" {
 		s.error(c, "query empty", "参数为空")
 		return
 	}
-	st := &models.Set{}
+	st := &store.Set{}
 	data, err := st.GetByKey(key)
 	if err != nil {
 		s.error(c, "error", err.Error())
@@ -67,14 +67,14 @@ func (s SetController) Get(c *gin.Context) {
 	return
 }
 
-func (s SetController) EditSet(c *gin.Context) {
+func (s SetService) EditSet(c *gin.Context) {
 	req := &params.SetEditRequest{}
 	err := c.BindJSON(req)
 	if err != nil {
 		s.error(c, "params get error", err.Error())
 		return
 	}
-	st := &models.Set{}
+	st := &store.Set{}
 	data, err := st.GetById(req.Id)
 	if err != nil {
 		s.error(c, "get set error", err.Error())

@@ -1,14 +1,14 @@
-package controllers
+package handler
 
 import (
-	"blog_api/models"
 	"blog_api/params"
+	"blog_api/store"
 	"blog_api/utils"
 	"github.com/gin-gonic/gin"
 )
 
-type PageVisitLogController struct {
-	BaseController
+type PageVisitLogService struct {
+	BaseService
 }
 
 /**
@@ -18,14 +18,14 @@ type PageVisitLogController struct {
  * @receiver l
  * @param c
  */
-func (l PageVisitLogController) AdminPvlList(c *gin.Context) {
+func (l PageVisitLogService) AdminPvlList(c *gin.Context) {
 	filter, limit, offset, err := utils.GetFilterAndLimitOffset(c)
 	if err != nil {
 		l.error(c, "参数解析错误")
 		return
 	}
 
-	list, total, err := models.AdminPvl(limit, offset, "*", filter)
+	list, total, err := store.AdminPvl(limit, offset, "*", filter)
 	if err != nil {
 		l.error(c, "数据获取失败")
 		return

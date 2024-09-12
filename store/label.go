@@ -1,17 +1,17 @@
-package models
+package store
 
 import (
 	"blog_api/db"
 	"blog_api/utils"
 	"errors"
+	"fmt"
 )
 
 type Label struct {
 	db.BaseModel
-	LabelName string `sql:"type:varchar(100)" gorm:"column(label_name)" json:"label_name"`
-	Order     int    `sql:"type:tinyint(2);default:0" gorm:"column(order)" json:"order" comment:"排序：越小越靠前"`
-	IsShow    int    `sql:"type:tinyint(1);default:0" gorm:"column(is_show)" json:"is_show" comment:"是否显示：0-不显示，1-显示"`
-	IsDel     int    `sql:"type:tinyint(1);default:0" gorm:"column(is_del)" json:"is_del" comment:"是否删除：0-不删除，1-删除"`
+	LabelName string `gorm:"type:varchar(100);not null;default:''" json:"label_name"`
+	Order     int    `gorm:"type:tinyint(3);not null;default:0" json:"order" comment:"排序：越小越靠前"`
+	IsShow    int    `gorm:"type:tinyint(1);not null;default:0" json:"is_show" comment:"是否显示：0-不显示，1-显示"`
 }
 
 type Ll struct {
@@ -33,21 +33,31 @@ func LabelList(where, field string) []Ll {
 	return a
 }
 
-func AdminLabelList(limit, offset int, field, keyword string) ([]Label, int64) {
-	var a []Label
+func (l *Label) AdminLabelList(limit, offset int, filter map[string]interface{}) ([]*Label, int64, error) {
+	var a []*Label
 	var c int64
-	l := db.Mysql.Model(&Label{})
-	l.Where("is_del = 0")
-	if keyword != "" {
-		ids, err := db.SearchKeyword(keyword, utils.ES_LABEL_INDEX)
-		if err != nil {
-			return a, 0
+	sel := db.Mysql.Model(&Label{})
+	for k, v := range filter {
+		if k == "keyword" {
+			if v.(string) != "" {
+				sel = sel.Where("label_name like ?", "%"+v.(string)+"%")
+			}
+			continue
+		} else {
+			sel = sel.Where(fmt.Sprintf("%v = `%v`", k, v))
 		}
-		l.Where("id in (?)", ids)
 	}
-	l.Count(&c)
-	l.Select(field).Order("add_time desc").Limit(limit).Offset(offset).Scan(&a)
-	return a, c
+
+	err := sel.Count(&c).Error
+	if limit != utils.NO_LIMIT && offset != utils.NO_OFFSET {
+		err = sel.Order("created_at desc").Limit(limit).Offset(offset).Find(&a).Error
+	} else {
+		err = sel.Order("created_at desc").Find(&a).Error
+	}
+	if err != nil {
+		return nil, 0, err
+	}
+	return a, c, nil
 }
 
 func AdminLabelUpdateField(where string, data interface{}) error {

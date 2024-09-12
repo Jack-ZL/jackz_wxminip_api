@@ -12,9 +12,9 @@ import (
 )
 
 type BaseModel struct {
-	Id        int64     `sql:"type:bigint(20);primary_key;autoIncrement" json:"id"`
-	CreatedAt time.Time `sql:"type:timestamp;not null;default:current_timestamp" json:"created_at"`
-	UpdatedAt time.Time `sql:"type:timestamp;not null;default:current_timestamp on update current_timestamp" json:"updated_at"`
+	Id        int64     `gorm:"type:int(10);primary_key;autoIncrement" json:"id"`
+	CreatedAt time.Time `gorm:"type:timestamp;not null;default:current_timestamp" json:"created_at"`
+	UpdatedAt time.Time `gorm:"type:timestamp;not null;default:current_timestamp on update current_timestamp" json:"updated_at"`
 }
 
 // 公共db模型
