@@ -89,7 +89,8 @@ func (a *Admin) ConvertToRsp() *params.AdminUserInfoWithSkill {
 	data := &params.AdminUserInfoWithSkill{
 		Birthday:          a.Birthday.Format(utils.TIME_FORMAT_Y_M),
 		Birthplace:        a.Birthplace,
-		CreatedAt:         a.CreatedAt.Format(utils.TIME_FORMAT_FULL),
+		CreatedAt:         a.CreatedAt.Format(utils.TIME_FORMAT_Y_M),
+		UpdatedAt:         a.UpdatedAt.Format(utils.TIME_FORMAT_Y_M),
 		Education:         a.Education,
 		Email:             a.Email,
 		Gender:            a.Gender,

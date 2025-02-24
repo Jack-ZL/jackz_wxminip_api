@@ -4,6 +4,7 @@ import (
 	"blog_api/params"
 	"blog_api/store"
 	"blog_api/utils"
+	"fmt"
 	"github.com/gin-gonic/gin"
 )
 
@@ -34,5 +35,18 @@ func (a BookService) BookList(c *gin.Context) {
 		Url:   "http://" + c.Request.Host + "/static",
 	}
 	a.success(c, "success", resp)
+	return
+}
+
+func (a BookService) BookCoverImgUpload(c *gin.Context) {
+	req := map[string]interface{}{}
+	err := c.BindJSON(req)
+	fmt.Println("req", req)
+	if err != nil {
+		fmt.Println("err", err)
+		a.error(c, "数据获取失败", err.Error())
+		return
+	}
+	a.error(c, "success", req)
 	return
 }

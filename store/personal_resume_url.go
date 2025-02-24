@@ -47,10 +47,10 @@ func (p *PersonalResumeUrl) PrValidTimeCheck(pvl *PageVisitLog) (bool, error) {
 		fmt.Println("链接失效")
 		return false, nil
 	}
-	err = pvl.Create()
-	if err != nil {
-		return false, err
-	}
+	//err = pvl.Create()
+	//if err != nil {
+	//	return false, err
+	//}
 	return false, nil
 }
 

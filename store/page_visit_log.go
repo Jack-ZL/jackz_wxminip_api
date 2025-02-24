@@ -91,6 +91,7 @@ func AdminPvl(limit, offset int, field string, filter map[string]interface{}) ([
 }
 
 func (l *PageVisitLog) Create() error {
+	fmt.Println(l)
 	err := db.Mysql.Model(PageVisitLog{}).Create(l).Error
 	return err
 }

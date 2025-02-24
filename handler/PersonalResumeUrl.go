@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"blog_api/db"
 	"blog_api/params"
 	"blog_api/store"
 	"blog_api/utils"
@@ -67,9 +66,6 @@ func (p PersonalResumeUrlService) PvcCheck(c *gin.Context) {
 		return
 	}
 	log := &store.PageVisitLog{
-		BaseModel: db.BaseModel{
-			Id: utils.NextId(),
-		},
 		Ip:         res.Ip,
 		Ip2int:     ip2int,
 		Location:   res.Location,
@@ -80,7 +76,7 @@ func (p PersonalResumeUrlService) PvcCheck(c *gin.Context) {
 	}
 
 	if res.T == "" {
-		err := log.Create()
+		//err := log.Create()
 		if err != nil {
 			p.error(c, "success", "PageVisitLog error", "t 参数为空")
 			return
@@ -114,9 +110,6 @@ func (p PersonalResumeUrlService) AddPrUrl(c *gin.Context) {
 		return
 	}
 	pvc := &store.PersonalResumeUrl{
-		BaseModel: db.BaseModel{
-			Id: utils.NextId(),
-		},
 		RandStr: utils.GetRandomString(8),
 	}
 	if req.ValidDay > 0 {

@@ -16,6 +16,7 @@ type AdminUserInfoWithSkill struct {
 	Birthday          string   `json:"birthday"`
 	Birthplace        string   `json:"birthplace"`
 	CreatedAt         string   `json:"created_at"`
+	UpdatedAt         string   `json:"updated_at"`
 	Education         string   `json:"education"`
 	Email             string   `json:"email"`
 	Gender            int      `json:"gender"`

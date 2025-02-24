@@ -2,7 +2,6 @@ package main
 
 import (
 	"blog_api/routers"
-	"fmt"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
@@ -16,8 +15,6 @@ func main() {
 	*/
 	r.StaticFS("/static", http.Dir("./static"))
 	routers.ApiInit(r)
-
-	fmt.Println("小程序接口服务启动")
 
 	// 启动一个web服务（端口可以自定义）
 	r.Run("0.0.0.0:8082")

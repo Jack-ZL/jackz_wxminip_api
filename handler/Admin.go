@@ -231,19 +231,19 @@ func formatUserInfo(d any) map[string]interface{} {
 	json.Unmarshal(structMap, &res)
 
 	mapBaseInfoKey := map[string]string{
-		"birthday":   "出生年月",
-		"birthplace": "籍贯",
-		"email":      "邮箱",
-		"gender":     "性别",
-		"name":       "姓名",
-		"mobile":     "联系方式",
+		"birthday": "出生年月",
+		"email":    "邮箱",
+		"name":     "姓名",
+		"mobile":   "联系方式",
+		//"birthplace": "籍贯",
+		//"gender":     "性别",
 	}
 
 	mapBaseInfoEducationKey := map[string]string{
-		"language_abilities": "语言能力",
-		"major":              "所学专业",
-		"education":          "学历",
-		"school":             "毕业院校",
+		//"language_abilities": "语言能力",
+		"major":     "所学专业",
+		"education": "学历",
+		"school":    "毕业院校",
 	}
 
 	baseInfo := []*params.KeyValue{}
@@ -316,5 +316,43 @@ func (a AdminService) AdminUserProject(c *gin.Context) {
 		Total: cnt,
 	}
 	a.success(c, "success", resp)
+	return
+}
+
+func (a AdminService) MySelfInfo(c *gin.Context) {
+	aS := &store.Admin{}
+	info, err := store.AdminUserInfo("mobile = 15738869736")
+	if err != nil {
+		a.error(c, "数据获取失败", "")
+		return
+	}
+	if info == nil {
+		a.error(c, "数据获取失败", "")
+		return
+	}
+	infoP := info.ConvertToRsp()
+	devTree := []string{}
+	if info.SkillTag != "" {
+		devTree = strings.Split(info.SkillTag, ",")
+	}
+	infoPJson, err := json.Marshal(infoP)
+
+	userInfo := map[string]interface{}{}
+	json.Unmarshal(infoPJson, &userInfo)
+	userInfo["dev_tree"] = devTree
+
+	skill, err := aS.AdminUserSkill(info.Id)
+	if err != nil {
+		a.error(c, "数据获取失败", "")
+		return
+	}
+	skillListDesc := []string{}
+	if len(skill) != 0 {
+		for _, v := range skill {
+			skillListDesc = append(skillListDesc, v.Desc)
+		}
+	}
+	userInfo["skill_list_desc"] = skillListDesc
+	a.success(c, "success", userInfo)
 	return
 }
