@@ -66,7 +66,7 @@ func (b *BookItem) ConvertToRsp() *params.BookItem {
 		IsRead:    b.IsRead,
 		IsShow:    b.IsShow,
 		LabelId:   b.LabelId,
-		LabelName: "",
+		LabelName: b.LabelName,
 		Name:      b.Name,
 		UpdatedAt: b.UpdatedAt.Unix(),
 	}

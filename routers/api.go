@@ -42,10 +42,10 @@ func ApiInit(r *gin.Engine) {
 	// 前端接口路由组
 	Api := r.Group("/api")
 	{
-		Api.GET("/labels", handler.LabelService{}.IndexLabel)             // 首页标签
-		Api.GET("/book/list", handler.BookService{}.BookList)             // 首推荐文章列表
-		Api.GET("/user/info", handler.AdminService{}.AdminInfo)           // 首推荐文章列表
-		Api.GET("/myself/info", handler.AdminService{}.MySelfInfo)        // 首推荐文章列表
+		Api.GET("/labels", handler.LabelService{}.IndexLabel)   // 首页标签
+		Api.GET("/book/list", handler.BookService{}.BookList)   // 首推荐文章列表
+		Api.GET("/user/info", handler.AdminService{}.AdminInfo) // 首推荐文章列表
+		//Api.GET("/myself/info", handler.AdminService{}.MySelfInfo)        // 首推荐文章列表
 		Api.GET("/user/project", handler.AdminService{}.AdminUserProject) // 首推荐文章列表
 		Api.GET("/com/list", handler.WorkExperienceService{}.List)        // 首页文章列表
 	}
