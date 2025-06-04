@@ -18,3 +18,4 @@ template
 tmp
 conf/conf.ini
 static/img
+*.sql

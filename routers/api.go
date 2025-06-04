@@ -13,10 +13,21 @@ import (
  * @param r
  */
 func ApiInit(r *gin.Engine) {
-	r.POST("/login", handler.AdminService{}.AdminUserLogin)             // 后台登录接口
-	r.GET("/set/getbykey", handler.SetService{}.Get)                    // 获取设置
-	r.POST("/pr/pvccheck", handler.PersonalResumeUrlService{}.PvcCheck) // 校验简历页面链接的有效性
-	r.GET("/admin/logout", handler.AdminService{}.AdminLogout)          // 后台退出登录
+	// 前端接口路由组
+	Api := r.Group("/api")
+	{
+		Api.POST("/admin/login", handler.AdminService{}.AdminUserLogin)       // 后台登录接口
+		Api.GET("/set/getbykey", handler.SetService{}.Get)                    // 获取设置
+		Api.POST("/pr/pvccheck", handler.PersonalResumeUrlService{}.PvcCheck) // 校验简历页面链接的有效性
+		Api.GET("/admin/logout", handler.AdminService{}.AdminLogout)          // 后台退出登录
+
+		Api.GET("/labels", handler.LabelService{}.IndexLabel)   // 首页标签
+		Api.GET("/book/list", handler.BookService{}.BookList)   // 首推荐文章列表
+		Api.GET("/user/info", handler.AdminService{}.AdminInfo) // 首推荐文章列表
+		// Api.GET("/myself/info", handler.AdminService{}.MySelfInfo)        // 首推荐文章列表
+		Api.GET("/user/project", handler.AdminService{}.AdminUserProject) // 首推荐文章列表
+		Api.GET("/com/list", handler.WorkExperienceService{}.List)        // 首页文章列表
+	}
 
 	// 后台接口路由组
 	aApi := r.Group("/admin", middleware.AdminMiddleware)
@@ -38,16 +49,4 @@ func ApiInit(r *gin.Engine) {
 		aApi.GET("/pvc/edit", handler.PersonalResumeUrlService{}.EditPvc)             // 管理后台——页面访问日志
 		aApi.POST("/pvc/add", handler.PersonalResumeUrlService{}.AddPrUrl)            // 添加一个简历访问随机链接
 	}
-
-	// 前端接口路由组
-	Api := r.Group("/api")
-	{
-		Api.GET("/labels", handler.LabelService{}.IndexLabel)   // 首页标签
-		Api.GET("/book/list", handler.BookService{}.BookList)   // 首推荐文章列表
-		Api.GET("/user/info", handler.AdminService{}.AdminInfo) // 首推荐文章列表
-		//Api.GET("/myself/info", handler.AdminService{}.MySelfInfo)        // 首推荐文章列表
-		Api.GET("/user/project", handler.AdminService{}.AdminUserProject) // 首推荐文章列表
-		Api.GET("/com/list", handler.WorkExperienceService{}.List)        // 首页文章列表
-	}
-
 }

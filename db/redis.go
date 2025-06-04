@@ -14,10 +14,19 @@ func init() {
 	redis_database, _ := strconv.Atoi(conf.REDIS_DATABASE)
 	Redis = redis.NewClient(&redis.Options{
 		Addr:       conf.REDIS_HOST,
-		Password:   conf.REDIS_AUTH,
 		DB:         redis_database,
 		MaxRetries: 3,
 	})
+
+	if conf.REDIS_AUTH != "" {
+		Redis = redis.NewClient(&redis.Options{
+			Addr:       conf.REDIS_HOST,
+			Password:   conf.REDIS_AUTH,
+			DB:         redis_database,
+			MaxRetries: 3,
+		})
+	}
+
 	pong, err := Redis.Ping().Result()
 	if err != nil {
 		panic("Redis Ping failed")

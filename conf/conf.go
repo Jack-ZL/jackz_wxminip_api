@@ -45,7 +45,7 @@ func init() {
  */
 func LoadRedis(file *ini.File) {
 	REDIS_HOST = file.Section("server").Key("REDIS_HOST").MustString("127.0.0.1:6380")
-	REDIS_AUTH = file.Section("server").Key("REDIS_AUTH").MustString("3.1415926525Aa")
+	REDIS_AUTH = file.Section("server").Key("REDIS_AUTH").MustString("")
 	REDIS_PREFIX = file.Section("server").Key("REDIS_PREFIX").MustString("blog_")
 	REDIS_DATABASE = file.Section("server").Key("REDIS_DATABASE").MustString("0")
 }
